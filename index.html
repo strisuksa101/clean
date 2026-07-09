@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบประเมินห้องเรียนสะอาด แต่งกายดี มีวินัย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+  <!-- Library GLightbox สำหรับทำ Popup รูปภาพสวยๆ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <script src="https://cdn.jsdelivr.net/gh/mcstudios/glightbox/dist/js/glightbox.min.js"></script>
+
+  <style>
+    table.dataTable tbody td { font-size: 12px; padding: 12px 8px; vertical-align: middle; border-bottom: 1px solid rgba(241, 245, 249, 0.5); }
+    table.dataTable thead th { font-size: 12px; background-color: #f8fafc; padding: 12px 8px; border-bottom: 2px solid #e2e8f0; color: #1e3a8a; font-weight: bold; }
+    .dataTables_wrapper .dataTables_filter input { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-size: 12px; outline: none; }
+    .dataTables_wrapper .dataTables_filter input:focus { border-color: #1e3a8a; box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1); }
+    .dataTables_wrapper .dataTables_length select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 12px; outline: none; }
+    .dataTables_info, .dataTables_paginate { font-size: 12px; margin-top: 10px; }
+
+    /* Custom Animations */
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .scale-in {
+    animation: scaleIn 0.2s ease-out forwards;
+  }
+  
+  /* Hide scrollbar for cleaner look on mobile */
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+
+  /* Score Button Active State Style overrides */
+  .score-btn-active {
+    background-color: #1e3a8a !important; /* bg-blue-900 */
+    color: #facc15 !important; /* text-yellow-400 */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transform: scale(1.05);
+  }
+  
+  .score-btn-inactive {
+    background-color: #f3f4f6; /* bg-gray-100 */
+    color: #4b5563; /* text-gray-600 */
+  }
+
+  /* Custom Animations สำหรับคู่มือ */
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .blob { animation: float 6s infinite ease-in-out alternate; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(-20px) scale(1.05); } }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+
+
+   /* ✅ ปรับแต่ง DataTables ให้ดูคลีน มินิมอล และเข้ากับ Tailwind มากขึ้น */
+    #assessor-summary-table_wrapper .dataTables_length select,
+    #assessor-summary-table_wrapper .dataTables_filter input {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.75rem;
+        outline: none;
+        background-color: #f8fafc;
+    }
+    #assessor-summary-table_wrapper .dataTables_filter input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+    /* หัวตาราง */
+    #assessor-summary-table thead th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+        border-bottom: 2px solid #e2e8f0 !important;
+        padding: 12px 10px;
+    }
+    /* เส้นคั่นแต่ละแถว */
+    #assessor-summary-table tbody td {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 10px;
+        vertical-align: middle;
+    }
+    /* เอฟเฟกต์ตอนชี้เมาส์ */
+    #assessor-summary-table tbody tr:hover {
+        background-color: #f0f9ff !important;
+    }
+
+
+
+@media (max-width: 640px) {
+      /* ย่อหัวข้อเรื่องและคำอธิบายใน SweetAlert Popup */
+      .swal2-popup .swal2-title span {
+        font-size: 14px !important;
+      }
+      .swal2-popup {
+        padding: 1rem !important;
+        width: 92% !important;
+      }
+      .swal2-actions button {
+        font-size: 11px !important;
+        padding: 6px 14px !important;
+      }
+      
+      }
+    
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <!-- ✅ จัดกล่อง #app ให้เป็น Flex Column และยืดความสูงขั้นต่ำเต็มจอ (min-h-screen) -->
+  <div id="app" class="flex flex-col min-h-screen max-w-screen-md mx-auto bg-white shadow-xl shadow-slate-300 relative">
+    
+    <header class="bg-blue-900 text-white p-4 sticky top-0 z-50 shadow-md rounded-b-xl shrink-0">
+      <div class="flex justify-between items-center mb-3">
+           <div class="flex items-center gap-2">
+        <img 
+  src="https://lh5.googleusercontent.com/d/1mKmI8_PDFyWPRnkBA_u5_8tTkQGf05mK" 
+  alt="User Avatar"
+  style="
+    width: 30px;
+    object-fit: cover;
+    background: #fff;
+    padding: 3px;
+    border-radius: 30%;
+    display: inline-block;
+  "
+>
+          <div>
+            <h1 class="font-bold leading-tight text-slate-200 text-[12px] sm:text-xs md:text-sm flex-wrap">ระบบประเมินห้องเรียนสะอาด แต่งกายดี มีวินัย โรงเรียนสตรีศึกษา</h1>
+            <p id="header-subtitle" class="text-[10px] text-blue-200">ยินดีต้อนรับ (Public View)</p>
+          </div>
+        </div>
+        <div>
+          <button id="btn-login-nav" onclick="switchView('login')" class="text-xs bg-amber-400 text-blue-900 font-bold px-3 py-1.5 rounded-lg shadow hover:bg-amber-300 transition-colors">เข้าสู่ระบบ</button>
+          <button id="btn-logout-nav" onclick="logout()" class="hidden text-xs bg-red-500 text-white font-bold px-3 py-1.5 rounded-lg shadow hover:bg-red-600 transition-colors">ออกจากระบบ</button>
+        </div>
+      </div>
+      
+      <nav id="top-nav" class="hidden flex justify-around border-t border-blue-800 pt-2">
+        <button onclick="switchView('form')" class="text-xs font-bold text-blue-100 hover:text-amber-400 flex items-center gap-1 nav-btn transition-colors"><i data-lucide="edit-3" class="w-4 h-4"></i> ประเมิน</button>
+        <button onclick="switchView('dashboard')" class="text-xs font-bold text-blue-100 hover:text-amber-400 flex items-center gap-1 nav-btn transition-colors"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> ข้อมูล</button>
+        <button id="nav-btn-admin" onclick="switchView('admin')" class="hidden text-xs font-bold text-blue-100 hover:text-amber-400 flex items-center gap-1 nav-btn transition-colors"><i data-lucide="shield" class="w-4 h-4"></i> จัดการ</button>
+      </nav>
+    </header>
+
+    <!-- ✅ ใส่คลาส flex-1 ให้ <main> เพื่อให้มันขยายตัวดัน Footer ลงไปข้างล่างสุด -->
+    <main class="p-4 space-y-4 flex-1">
+
+      <!-- ================== PUBLIC ================== -->
+      <section id="view-public" class="space-y-4">
+        
+        <!-- แบนเนอร์/ตารางออกนิเทศ (ปรับปรุงระบบ Modal ใหม่) -->
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex justify-between items-center shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-100 p-2 rounded-lg text-indigo-600">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-indigo-900 text-sm">กำหนดการออกนิเทศ</h3>
+                    <p class="text-[10px] text-indigo-500">ตรวจสอบตารางเวรประเมิน</p>
+                </div>
+            </div>
+            
+            <!-- เปลี่ยนจาก <a> GLightbox เป็นปุ่มเปิด Modal ธรรมดา -->
+            <button onclick="document.getElementById('scheduleModal').classList.remove('hidden')" 
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition flex items-center gap-1 cursor-pointer">
+                ดูตาราง <i data-lucide="external-link" class="w-3 h-3"></i>
+            </button>
+        </div>
+
+        <!-- หน้าต่าง Modal สำหรับตารางนิเทศ (ลอยทับทุกอย่างและมีปุ่มปิดเสมอ) -->
+        <div id="scheduleModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-opacity">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 class="font-bold text-indigo-900 flex items-center gap-2"><i data-lucide="calendar-days" class="w-5 h-5 text-indigo-500"></i> ตารางการออกนิเทศ</h3>
+                    <button onclick="document.getElementById('scheduleModal').classList.add('hidden')" class="text-slate-400 hover:text-red-500 bg-slate-100 hover:bg-red-50 p-1.5 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-4 max-h-[75vh] overflow-y-auto bg-slate-50 text-center">
+                    <!-- ใส่ Link รูปภาพตารางนิเทศของอาจารย์ที่นี่ครับ -->
+                    <img src="https://lh5.googleusercontent.com/d/1CW8hr6CQ52MgcPRmDoGrLNZUjKvZKIKl?text=ตารางการออกนิเทศ" alt="ตารางนิเทศ" class="w-full rounded-xl shadow-sm border border-slate-200 mx-auto">
+                </div>
+                <div class="p-4 bg-white border-t flex justify-center">
+                    <button onclick="document.getElementById('scheduleModal').classList.add('hidden')" class="px-6 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-300 transition-colors">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-2xl p-6 text-center text-white shadow-lg">
+          <i data-lucide="trophy" class="w-12 h-12 mx-auto text-amber-200 mb-2"></i>
+          <h2 class="text-xl font-bold">Leaderboard (Top 10)</h2>
+        </div>
+
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 space-y-2">
+          <div class="flex gap-2">
+            <select id="filter-public-level" class="flex-1 p-2 border border-slate-200 rounded-lg text-xs bg-slate-50 focus:outline-none focus:border-blue-900 transition-colors">
+               <option value="ทั้งหมด">ระดับชั้นทั้งหมด</option>
+               <option value="1">ม.1</option><option value="2">ม.2</option><option value="3">ม.3</option>
+               <option value="4">ม.4</option><option value="5">ม.5</option><option value="6">ม.6</option>
+            </select>
+            <input type="text" id="filter-public-date-start" placeholder="เริ่ม วว/ดด/ปปปป" class="w-1/3 p-2 border border-slate-200 rounded-lg text-xs bg-slate-50 text-center focus:border-blue-900 transition-colors">
+            <input type="text" id="filter-public-date-end" placeholder="ถึง วว/ดด/ปปปป" class="w-1/3 p-2 border border-slate-200 rounded-lg text-xs bg-slate-50 text-center focus:border-blue-900 transition-colors">
+          </div>
+          <button onclick="applyPublicFilter()" class="w-full bg-blue-100 text-blue-800 font-bold py-2 rounded-lg text-xs hover:bg-blue-200 transition-colors">กรองข้อมูล</button>
+        </div>
+        <div id="public-list" class="space-y-2"><div class="text-center py-10 text-slate-400">กำลังประมวลผลจัดลำดับ...</div></div>
+      </section>
+
+      <!-- ================== LOGIN ================== -->
+      <section id="view-login" class="hidden max-w-sm mx-auto mt-10">
+        <div class="bg-white p-6 rounded-2xl shadow border border-slate-100">
+          <div class="flex justify-center mb-4">
+             <div class="bg-blue-100 p-3 rounded-full text-blue-600"><i data-lucide="lock" class="w-6 h-6"></i></div>
+          </div>
+          <h2 class="text-xl font-bold text-center text-blue-900 mb-6">ลงชื่อเข้าใช้งาน</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Username</label>
+              <input type="text" id="login-user" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-900 focus:outline-none transition-colors">
+            </div>
+
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-500 mb-1">Password</label>
+              <input type="password" id="login-pass" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-900 focus:outline-none pr-10 transition-colors" onkeypress="if(event.key==='Enter') performLogin()">
+              
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-9 text-slate-400 hover:text-blue-900 transition">
+                <i data-lucide="eye" id="eye-icon" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <button onclick="performLogin()" id="btn-login-submit" class="w-full py-3 bg-blue-900 text-amber-400 font-bold rounded-xl shadow-md hover:bg-blue-800 transition-colors mt-2">เข้าสู่ระบบ</button>
+            <button onclick="switchView('public')" class="w-full py-2 text-sm text-slate-500 hover:text-blue-900 font-bold transition-colors">กลับหน้าแรก</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================== FORM ================== -->
+      <section id="view-form" class="hidden space-y-4 relative">
+        <div class="bg-blue-900 text-white p-3 rounded-xl shadow-md flex justify-between items-center sticky top-2 z-40 border border-blue-800">
+           <div class="flex items-center gap-2">
+             <i data-lucide="calculator" class="w-5 h-5 text-amber-400"></i>
+             <span class="font-bold text-sm">คะแนนรวมขณะนี้</span>
+           </div>
+           <span id="grand-total-display" class="text-xl font-black text-amber-400 bg-blue-950 px-3 py-1 rounded-lg">0 / ---</span>
+        </div>
+
+        <div class="bg-amber-100 border border-amber-200 p-3 rounded-xl flex items-center justify-between shadow-sm mt-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-check" class="text-amber-600 w-5 h-5"></i>
+            <span class="text-amber-900 font-bold text-sm" id="display-active-week">โหลดข้อมูล...</span>
+          </div>
+          <span class="bg-white text-xs px-2 py-1 rounded-md text-amber-700 font-bold shadow-sm flex items-center gap-1" id="display-base-score">ฐาน --- คะแนน</span>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 space-y-3">
+          <label class="block text-xs font-bold text-slate-500">โซนประเมิน</label>
+          <select id="input-zone" onchange="populateLevelsByZone()" class="w-full p-3 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl font-bold focus:outline-none transition-colors">
+            <option value="">-- โหลดข้อมูลโซน... --</option>
+          </select>
+          
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div>
+               <label class="block text-xs font-bold text-slate-500 mb-1">ระดับชั้น</label>
+               <select id="input-level-select" onchange="populateRoomsByLevel()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none transition-colors">
+                 <option value="">-- ชั้น --</option>
+               </select>
+            </div>
+            <div>
+               <label class="block text-xs font-bold text-slate-500 mb-1">ห้อง</label>
+               <select id="input-room-select" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none transition-colors">
+                 <option value="">-- ห้อง --</option>
+               </select>
+            </div>
+          </div>
+          
+          <!-- 📅 แถวเลือกวันที่ และ สัปดาห์ (วางทับช่อง input-date เดิม) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <!-- กล่องเลือกวันที่ -->
+              <div>
+                  <label class="block text-sm font-bold text-blue-900 mb-1">📅 วันที่ประเมิน <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                      <input type="text" id="input-date" class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all text-slate-700 font-medium" placeholder="เลือกวันที่...">
+                  </div>
+              </div>
+              
+              <!-- กล่องเลือกสัปดาห์ (เพิ่มใหม่) -->
+              <div>
+                  <label class="block text-sm font-bold text-blue-900 mb-1">🗓️ สัปดาห์ประเมิน <span class="text-slate-400 font-normal text-[10px]">(เปลี่ยนออโต้ตามวันที่)</span></label>
+                  <select id="input-week-select" class="w-full p-3 border border-slate-300 rounded-xl bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all text-slate-700 font-medium cursor-pointer">
+                      <!-- Option จะถูกเติมด้วย Javascript -->
+                      <option value="">กำลังโหลดสัปดาห์...</option>
+                  </select>
+              </div>
+          </div>
+        </div>
+
+        <!-- แถบเครื่องมือให้คะแนนด่วน (Quick Fill) ชิดขวา -->
+            <div class="flex justify-end items-center gap-2 mb-3 mt-4">
+                <span class="text-xs font-bold text-slate-500">⚡ ตัวช่วยให้คะแนน:</span>
+                <select id="quick-score-select" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-blue-900 bg-white shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none cursor-pointer">
+                    <option value="5" selected>5 คะแนน</option>
+                    <option value="4">4 คะแนน</option>
+                    <option value="3">3 คะแนน</option>
+                    <option value="2">2 คะแนน</option>
+                    <option value="1">1 คะแนน</option>
+                    <option value="0">0 คะแนน</option>
+                </select>
+                <button type="button" onclick="fillAllScores()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 active:scale-95">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i> ใช้กับทุกช่อง
+                </button>
+            </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="bg-blue-800 text-white p-3 flex justify-between items-center"><span class="font-bold text-sm flex items-center gap-1"><i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> ส่วน 1: ความสะอาด</span><span id="sec1-score-display" class="bg-white text-blue-900 px-2 py-0.5 rounded text-xs font-bold">0</span></div>
+          <div id="sec1-questions" class="p-3 space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="bg-blue-800 text-white p-3 flex justify-between items-center"><span class="font-bold text-sm flex items-center gap-1"><i data-lucide="shirt" class="w-4 h-4 text-amber-300"></i> ส่วน 2: แต่งกาย</span><span id="sec2-score-display" class="bg-white text-blue-900 px-2 py-0.5 rounded text-xs font-bold">0</span></div>
+          <div id="sec2-questions" class="p-3 space-y-4"></div>
+        </div>
+        
+        <!-- กล่องอัปโหลดรูปภาพ 3 ช่อง -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 space-y-3">
+           <textarea id="input-feedback" rows="2" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none transition-colors" placeholder="ข้อเสนอแนะ..."></textarea>
+           
+      <label class="block text-xs font-bold text-slate-500 mt-2"><i data-lucide="camera" class="w-3 h-3 inline mb-0.5"></i> ถ่ายภาพหลักฐาน (ไม่บังคับ/สูงสุด 3 รูป)</label>
+           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+               
+               <!-- ช่องที่ 1 -->
+               <div onclick="choosePhotoMethod(0)" class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 text-center relative bg-slate-50 h-32 flex flex-col justify-center items-center overflow-visible transition-colors hover:bg-slate-100 group">
+                 <!-- ซ่อน input file ไว้ไม่ให้กดโดนตรงๆ -->
+                 <input type="file" id="input-photo-0" accept="image/*" class="hidden" onchange="previewImage(event, 0)">
+                 <div id="photo-placeholder-0" class="text-slate-400 flex flex-col items-center">
+                   <i data-lucide="camera" class="mb-1 w-6 h-6 group-hover:scale-110 transition-transform"></i><span class="text-[10px] font-bold">รูปที่ 1</span>
+                 </div>
+                 <!-- รูป Preview ซ่อนไว้จนกว่าจะมีรูป -->
+                 <img id="photo-preview-0" src="" class="hidden w-full h-full object-cover rounded-lg shadow absolute inset-0 z-0 pointer-events-none">
+                 <!-- ปุ่มลบ (ใส่ event.stopPropagation() ป้องกันกดกากบาทแล้วกล้องเด้ง) -->
+                 <button type="button" id="btn-remove-photo-0" onclick="event.stopPropagation(); removeImage(0);" class="hidden absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 z-20 hover:bg-red-600 shadow-md transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>
+               </div>
+               
+               <!-- ช่องที่ 2 -->
+               <div onclick="choosePhotoMethod(1)" class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 text-center relative bg-slate-50 h-32 flex flex-col justify-center items-center overflow-visible transition-colors hover:bg-slate-100 group">
+                 <input type="file" id="input-photo-1" accept="image/*" class="hidden" onchange="previewImage(event, 1)">
+                 <div id="photo-placeholder-1" class="text-slate-400 flex flex-col items-center">
+                   <i data-lucide="camera" class="mb-1 w-6 h-6 group-hover:scale-110 transition-transform"></i><span class="text-[10px] font-bold">รูปที่ 2</span>
+                 </div>
+                 <img id="photo-preview-1" src="" class="hidden w-full h-full object-cover rounded-lg shadow absolute inset-0 z-0 pointer-events-none">
+                 <button type="button" id="btn-remove-photo-1" onclick="event.stopPropagation(); removeImage(1);" class="hidden absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 z-20 hover:bg-red-600 shadow-md transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>
+               </div>
+
+               <!-- ช่องที่ 3 -->
+               <div onclick="choosePhotoMethod(2)" class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 text-center relative bg-slate-50 h-32 flex flex-col justify-center items-center overflow-visible transition-colors hover:bg-slate-100 group">
+                 <input type="file" id="input-photo-2" accept="image/*" class="hidden" onchange="previewImage(event, 2)">
+                 <div id="photo-placeholder-2" class="text-slate-400 flex flex-col items-center">
+                   <i data-lucide="camera" class="mb-1 w-6 h-6 group-hover:scale-110 transition-transform"></i><span class="text-[10px] font-bold">รูปที่ 3</span>
+                 </div>
+                 <img id="photo-preview-2" src="" class="hidden w-full h-full object-cover rounded-lg shadow absolute inset-0 z-0 pointer-events-none">
+                 <button type="button" id="btn-remove-photo-2" onclick="event.stopPropagation(); removeImage(2);" class="hidden absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 z-20 hover:bg-red-600 shadow-md transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>
+               </div>
+               
+           </div>
+        </div>
+
+        <div class="space-y-3">
+            <!-- 🟢 1. ปุ่มปกติสำหรับกดบันทึก (โชว์เริ่มต้น) -->
+            <button onclick="submitForm()" id="btn-submit-form" class="w-full py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-lg transition-colors flex justify-center items-center gap-2">
+              <i data-lucide="save"></i> บันทึกผลประเมิน
+            </button>
+
+            <!-- 🟡 2. ปุ่มจำลองตอนกำลังโหลด (ซ่อนไว้เริ่มต้นด้วยคลาส hidden) -->
+            <button id="btn-submit-loading" class="hidden w-full py-4 bg-slate-400 text-white font-bold rounded-xl shadow-lg flex justify-center items-center gap-3 cursor-not-allowed" disabled>
+              <!-- แสดงไอคอนโหลดวงกลมหมุนติ้วๆ แบบพรีเมียม -->
+              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              กำลังบันทึกข้อมูล... กรุณารอสักครู่
+            </button>
+        </div>
+
+      </section>
+
+      <!-- ================== DASHBOARD ================== -->
+      <section id="view-dashboard" class="hidden space-y-4">
+        
+        <div id="dashboard-tabs" class="hidden flex bg-white p-1 rounded-xl shadow-sm border border-slate-100 text-xs font-bold">
+           <button id="tab-btn-my" onclick="setDashboardTab('my')" class="flex-1 py-2 rounded-lg bg-blue-100 text-blue-800 transition-colors">งานของฉัน</button>
+           <button id="tab-btn-admin" onclick="setDashboardTab('admin')" class="flex-1 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-colors">ข้อมูลระดับชั้น</button>
+           <button id="tab-btn-leaderboard" onclick="setDashboardTab('leaderboard')" class="flex-1 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-colors">สรุปอันดับ</button>
+        </div>
+
+        <div class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-slate-100">
+           <h2 id="dashboard-title" class="font-bold text-blue-900 text-sm flex items-center gap-1"><i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> ข้อมูลการประเมิน</h2>
+           <button onclick="loadDashboardData()" class="text-blue-600 hover:bg-blue-50 p-2 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"><i data-lucide="refresh-cw" class="w-3 h-3"></i> รีเฟรช</button>
+        </div>
+        
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 space-y-3">
+           <div class="flex gap-4 border-b border-slate-100 pb-2">
+               <span class="text-xs font-bold text-slate-600">ตัวกรองเวลา:</span>
+               <label class="flex items-center text-xs gap-1 cursor-pointer"><input type="radio" name="timeFilterMode" value="week" checked onchange="toggleTimeFilterMode()"> ตามสัปดาห์</label>
+               <label class="flex items-center text-xs gap-1 cursor-pointer"><input type="radio" name="timeFilterMode" value="date" onchange="toggleTimeFilterMode()"> ตามช่วงวันที่</label>
+           </div>
+           
+           <div id="dashboard-filters" class="flex flex-wrap gap-2">
+              <select id="filter-dash-week" onchange="handleWeekChange()" class="flex-1 min-w-[100px] p-2 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none focus:border-blue-900 transition-colors"><option value="ทั้งหมด">ทุกสัปดาห์</option></select>
+              
+              <div id="filter-date-group" class="hidden flex-1 flex gap-2 min-w-[200px]">
+                  <input type="text" id="filter-dash-date-start" placeholder="เริ่ม วันที่" class="w-1/2 p-2 border border-slate-200 rounded-lg text-xs bg-white text-center focus:outline-none focus:border-blue-900 transition-colors">
+                  <input type="text" id="filter-dash-date-end" placeholder="ถึง วันที่" class="w-1/2 p-2 border border-slate-200 rounded-lg text-xs bg-white text-center focus:outline-none focus:border-blue-900 transition-colors">
+              </div>
+
+              <select id="filter-dash-assessor-level" onchange="populateDashRooms(); renderPrivateDashboard()" class="hidden flex-1 min-w-[130px] p-2 border border-amber-200 rounded-lg text-xs bg-amber-50 text-amber-900 font-bold focus:outline-none transition-colors">
+                  <option value="ทั้งหมด">กลุ่มกรรมการทั้งหมด</option>
+                  <option value="1">กลุ่มกรรมการ ม.1</option>
+                  <option value="2">กลุ่มกรรมการ ม.2</option>
+                  <option value="3">กลุ่มกรรมการ ม.3</option>
+                  <option value="4">กลุ่มกรรมการ ม.4</option>
+                  <option value="5">กลุ่มกรรมการ ม.5</option>
+                  <option value="6">กลุ่มกรรมการ ม.6</option>
+              </select>
+
+              <select id="filter-dash-level" onchange="populateDashRooms(); renderPrivateDashboard()" class="flex-1 min-w-[100px] p-2 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none transition-colors"></select>
+              <select id="filter-dash-room" onchange="renderPrivateDashboard()" class="flex-1 min-w-[100px] p-2 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none transition-colors"><option value="ทั้งหมด">ทุกห้อง</option></select>
+              
+              <input type="text" id="filter-dash-assessor" onkeyup="renderPrivateDashboard()" placeholder="ค้นหาชื่อผู้ประเมิน" class="hidden flex-1 min-w-[120px] p-2 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none focus:border-blue-900 transition-colors">
+           </div>
+        </div>
+
+        <div id="admin-tools" class="hidden grid-cols-1 gap-2">
+           <button onclick="exportExcel()" class="bg-emerald-600 text-white py-2 rounded-lg text-xs font-bold shadow flex justify-center items-center gap-1 hover:bg-emerald-700 transition-colors"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export excel</button>
+           <!-- <button onclick="exportPDF()" class="bg-rose-600 text-white py-2 rounded-lg text-xs font-bold shadow flex justify-center items-center gap-1 hover:bg-rose-700 transition-colors"><i data-lucide="file-pdf" class="w-4 h-4"></i> PDF สรุป</button> -->
+        </div>
+
+        <div id="table-eval-container" class="bg-white p-2 rounded-xl shadow-sm border border-slate-100 overflow-hidden table-container-shadow">
+           <table id="eval-dataTable" class="display responsive nowrap w-full" style="width:100%"></table>
+        </div>
+        
+        <div id="table-leaderboard-container" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-100 overflow-hidden space-y-4 table-container-shadow">
+           
+           <div id="chart-section" class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+               <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                   <h3 class="font-bold text-slate-800 flex items-center gap-2 text-sm"><i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i> วิเคราะห์พัฒนาการ (Selective Chart)</h3>
+                   <div id="chart-controls" class="hidden flex flex-wrap gap-2">
+                       <button onclick="selectAllChartRooms(true)" class="text-[10px] bg-blue-100 hover:bg-blue-200 text-blue-700 px-2 py-1 rounded font-bold border border-blue-200 transition-colors">เลือกทั้งหมด</button>
+                       <button onclick="selectAllChartRooms(false)" class="text-[10px] bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded font-bold border border-red-200 transition-colors">นำออกทั้งหมด</button>
+                       <button onclick="toggleChartSize()" id="btn-chart-size" class="text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded font-bold flex items-center gap-1 border border-slate-300 transition-colors"><i data-lucide="maximize-2" class="w-3 h-3"></i> ขยายกราฟ</button>
+                   </div>
+               </div>
+               <div id="chart-room-selector" class="mb-4 p-2 bg-white rounded border border-slate-200 flex gap-3 flex-wrap text-xs min-h-[40px]"></div>
+               <div class="h-56 relative transition-all duration-300" id="chart-canvas-container">
+                   <canvas id="trendChart"></canvas>
+               </div>
+           </div>
+
+           <table id="leaderboard-dataTable" class="display responsive nowrap w-full" style="width:100%"></table>
+        </div>
+
+          <!-- กล่องสรุปการประเมินของกรรมการ -->
+<div id="assessor-summary-container" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-100 mt-4 table-container-shadow">
+    
+    <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-blue-900 text-sm flex items-center gap-2">
+            <i data-lucide="user-check" class="w-5 h-5 text-emerald-500"></i> สรุปความถี่การประเมินของกรรมการ
+        </h3>
+        <button onclick="exportAssessorSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg font-bold transition-colors flex items-center gap-1 shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i> ส่งออกข้อมูล
+        </button>
+    </div>
+
+    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <select id="as-filter-level" onchange="applyAssessorLevelFilter()" class="hidden p-2 border border-slate-300 rounded-lg text-xs font-bold text-blue-900 focus:outline-none bg-white shadow-sm">
+                <option value="all">ดูทุกระดับชั้น</option>
+                <option value="1">กลุ่มกรรมการ ม.1</option>
+                <option value="2">กลุ่มกรรมการ ม.2</option>
+                <option value="3">กลุ่มกรรมการ ม.3</option>
+                <option value="4">กลุ่มกรรมการ ม.4</option>
+                <option value="5">กลุ่มกรรมการ ม.5</option>
+                <option value="6">กลุ่มกรรมการ ม.6</option>
+            </select>
+            <span class="text-[10px] text-slate-500 italic">* พิมพ์ชื่อในช่องค้นหา (Search) ขวาล่างเพื่อกรองหากรรมการได้เลย</span>
+        </div>
+        
+        <div id="as-week-toggles" class="flex flex-wrap gap-2 items-center">
+            <!-- Checkbox สัปดาห์จะถูกเติมด้วย Javascript -->
+        </div>
+    </div>
+    
+    <!-- สร้าง Wrapper หุ้มไว้ เพื่อใช้ทำลายและสร้าง Table ใหม่แบบถอนรากถอนโคน -->
+    <div id="assessor-table-wrapper" class="overflow-x-auto w-full border border-slate-100 rounded-lg">
+        <table id="assessor-summary-table" class="nowrap w-full text-sm text-left" style="width:100%"></table>
+    </div>
+</div>
+
+      </section>
+
+      <!-- ================== ADMIN SETTINGS ================== -->
+      <section id="view-admin" class="hidden space-y-4">
+        <div id="superadmin-panel" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-100 space-y-4">
+          <h3 class="font-bold text-indigo-900 flex items-center gap-2 border-b pb-2 text-sm"><i data-lucide="settings" class="w-4 h-4 text-blue-600"></i> ตั้งค่าระบบ</h3>
+          <div class="grid grid-cols-2 gap-3">
+             <div><label class="text-xs font-bold text-slate-500">ฐานคะแนน</label><select id="set-base-score" class="w-full p-2 border rounded bg-slate-50 text-sm focus:outline-none focus:border-blue-900"><option value="200">200 (ไม่รวมวินัย)</option><option value="300">300 (รวมวินัย)</option></select></div>
+             <div><label class="text-xs font-bold text-slate-500">สัปดาห์ปัจจุบัน</label><select id="set-week" class="w-full p-2 border rounded bg-slate-50 text-sm focus:outline-none focus:border-blue-900"></select></div>
+          </div>
+          <button id="btn-save-settings" onclick="saveSettings()" class="w-full bg-indigo-600 hover:bg-indigo-700 transition-colors text-white py-2 rounded-lg font-bold text-sm shadow">บันทึกการตั้งค่า</button>
+          <div class="border-t pt-3 mt-3">
+             <label class="text-xs font-bold text-slate-500 mb-1 block">อัปโหลดคะแนนส่วน 3 (Excel)</label>
+             <input type="file" id="excel-upload" accept=".xlsx, .xls" class="text-xs w-full mb-2 cursor-pointer">
+             <button onclick="uploadSec3Excel()" class="w-full bg-emerald-600 hover:bg-emerald-700 transition-colors text-white py-2 rounded-lg font-bold text-sm shadow flex justify-center items-center gap-1"><i data-lucide="upload" class="w-4 h-4"></i> อัปโหลดคะแนน</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 space-y-3">
+           <div class="flex justify-between items-center border-b pb-2">
+             <h3 class="font-bold text-blue-900 flex items-center gap-2 text-sm"><i data-lucide="users" class="w-4 h-4 text-blue-600"></i> จัดการผู้ใช้</h3>
+             <button onclick="openUserModal('add')" class="text-xs bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg font-bold hover:bg-blue-200 transition-colors shadow-sm">+ เพิ่มผู้ใช้</button>
+           </div>
+           <table id="users-dataTable" class="display responsive nowrap w-full" style="width:100%"></table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ✅ ย้าย Footer กลับเข้ามาในกล่อง #app และเพิ่ม mt-auto เพื่อให้มันผลักตัวเองไปอยู่ขอบล่างเสมอ -->
+    <footer class="w-full mt-auto py-2 bg-slate-900 border-t-[3px] border-amber-400 text-center text-slate-400 text-xs sm:text-sm rounded-b-xl">
+        <div class="max-w-4xl mx-auto px-4">
+          <!-- <div class="flex justify-center items-center gap-1 mb-1">
+             <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+             <p class="font-bold text-slate-200 text-[11px] sm:text-xs md:text-sm leading-tight">ระบบห้องเรียนสะอาด แต่งกายดี มีวินัย โรงเรียนสตรีศึกษา</p>
+          </div> -->
+          <!-- <p>© 2026 กลุ่มบริหารงานทั่วไป</p> -->
+          <div class="mt-1 mb-1 flex justify-center gap-6 text-slate-200 text-[11px] sm:text-xs md:text-sm">
+            <!-- <a href="#" class="flex items-center gap-1 hover:text-amber-400 transition-colors duration-300"><i data-lucide="mail" class="w-3 h-3"></i> ติดต่อผู้ดูแลระบบ</a>-->
+            © 2026 กลุ่มบริหารงานบุคคล <a href="https://drive.google.com/file/d/1qDGRoZ-XLHINegIO29mfbypZw3nx5PaX/view" target="_blank" class="inline-flex items-center gap-1 hover:text-amber-400 transition-colors duration-300 text-amber-300 font-semibold">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> คู่มือการใช้งาน </a> 
+          </div>
+        </div>
+    </footer>
+
+  </div>
+
+  <!-- ================== MODALS ================== -->
+  <div id="pdf-container" class="hidden bg-white p-8"><h2 class="text-center font-bold text-xl mb-4">รายงานผลประเมิน</h2><div id="pdf-content"></div></div>
+
+  <div id="modal-user" class="hidden fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-3 transform transition-all">
+      <h3 id="modal-user-title" class="font-bold text-lg border-b pb-2 text-blue-900 flex items-center gap-2"><i data-lucide="user-cog" class="w-5 h-5"></i> จัดการผู้ใช้</h3>
+      <div><label class="text-xs font-bold text-slate-500">Username</label><input type="text" id="mu-user" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"></div>
+      <div><label class="text-xs font-bold text-slate-500">Password</label><input type="text" id="mu-pass" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"></div>
+      <div><label class="text-xs font-bold text-slate-500">ชื่อ-สกุล</label><input type="text" id="mu-name" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"></div>
+
+      <div class="grid grid-cols-2 gap-4">
+          <div id="role-container" class="col-span-2">
+            <label class="text-xs font-bold text-slate-500">Role</label>
+            <select id="mu-role" onchange="toggleLevelInput()" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer">
+              <option value="กรรมการ">กรรมการ</option>
+              <option value="admin">Admin</option>
+              <option value="Superadmin">Superadmin</option>
+            </select>
+          </div>
+
+          <div id="level-container">
+            <label class="text-xs font-bold text-slate-500">ชั้นที่ดูแล (กลุ่ม)</label>
+            <select id="mu-level" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer">
+              <option value="1">ม.1</option>
+              <option value="2">ม.2</option>
+              <option value="3">ม.3</option>
+              <option value="4">ม.4</option>
+              <option value="5">ม.5</option>
+              <option value="6">ม.6</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+      </div>
+
+      <div><label class="text-xs font-bold text-slate-500">สถานะ</label><select id="mu-status" class="w-full p-2 border rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer"><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+      <div class="flex gap-2 pt-4">
+        <button onclick="document.getElementById('modal-user').classList.add('hidden')" class="flex-1 py-2 bg-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-300 transition-colors">ยกเลิก</button>
+        <button onclick="saveUserModel()" class="flex-1 py-2 bg-blue-900 text-white rounded-xl font-bold hover:bg-blue-800 transition-colors shadow-md">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-details" class="hidden fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl p-4 w-full max-w-md shadow-xl flex flex-col max-h-[90vh]">
+      <div class="flex justify-between items-center border-b pb-2 mb-2">
+        <h3 class="font-bold text-blue-900 text-sm flex items-center gap-2" id="md-title"><i data-lucide="file-check" class="w-4 h-4"></i> รายละเอียดการประเมิน</h3>
+        <button onclick="document.getElementById('modal-details').classList.add('hidden')" class="text-slate-400 hover:text-red-500 bg-slate-100 hover:bg-red-50 p-1 rounded transition-colors"><i data-lucide="x"></i></button>
+      </div>
+      <div id="md-content" class="overflow-y-auto pr-2 space-y-3 flex-1 text-sm custom-scrollbar">
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+// 🌟 วางฟังก์ชัน apiCall ไว้ "บรรทัดแรกสุด" ของแท็ก script เลยครับ!
+        const gasUrl = "https://script.google.com/macros/s/AKfycbz7uze1y5OjDWRcwXP3dzBL1UHKkKxttD8PQ5fO3WWF3Yn41vhC9cUUhAIyp0dQ_oouxA/exec";
+
+        async function apiCall(action, payload = null) {
+            let url = gasUrl;
+            let options = { method: "GET" };
+            if (payload) {
+                options.method = "POST";
+                options.body = JSON.stringify({ action: action, ...payload });
+            } else {
+                url += "?action=" + action;
+            }
+            try {
+                let response = await fetch(url, options);
+                if (!response.ok) throw new Error("Network error");
+                return await response.json();
+            } catch (error) {
+                console.error("API Error:", error);
+                return { success: false, message: "เกิดข้อผิดพลาดในการเชื่อมต่อ" };
+            }
+        }
+
+
+
+  if(typeof Swal === 'undefined') {
+      let script = document.createElement('script');
+      script.src = "https://cdn.jsdelivr.net/npm/sweetalert2@11";
+      document.head.appendChild(script);
+  }
+
+  const customTableStyle = document.createElement('style');
+  customTableStyle.innerHTML = 
+      "table.dataTable thead th { background-color: #FAFFE8 !important; color: dark !important; border-bottom: none !important; padding: 3px 8px !important;}" +
+      "table.dataTable tbody tr:nth-child(odd) td { background-color: #ffffff !important; padding: 3px 8px !important;}" +
+      "table.dataTable tbody tr:nth-child(even) td { padding: 3px 8px !important; }" +
+      "table.dataTable tbody tr:hover td { background-color: #f1f5f9 !important; padding: 3px 8px !important;}" +
+      ".row-excellent, .row-warning, .row-critical { background-color: transparent !important; }" +
+      
+      /* บังคับป้ายชื่อให้อยู่ตรงกลาง และบังคับลูกศรให้แสดงบนมือถือ */
+      ".glightbox-container .gslide-desc { color: #ffffff !important; background: rgba(0,0,0,0.85) !important; border-radius: 10px !important; text-align: center !important;padding: 15px 20px !important; }" +
+      ".glightbox-container .gslide-title { color: #0039F2 !important; font-size: 16px !important; margin-bottom: 6px !important; font-weight: bold !important; }" +
+      ".glightbox-container .gslide-desc-text { color: #ffffff !important; font-size: 13px !important; }" +
+      "@media (max-width: 768px) { " +
+          ".glightbox-container .gnext, .glightbox-container .gprev { " +
+    "display: flex !important; " +
+    "color: #ffffff !important; " +
+    "opacity: 1 !important; " +
+    "background: rgba(0,0,0,0.6) !important; " +
+    "border-radius: 50% !important; " +
+    "width: 40px !important; " +
+    "height: 40px !important; " +
+"}"
+  document.head.appendChild(customTableStyle);
+
+  Chart.register(ChartDataLabels);
+
+  let sysData = { baseScore: 200, activeWeek: '', roomData: [], weekList: [] };
+  let currentUser = null;
+  let allRecords = [];
+  let allUsers = []; 
+  let sec1 = Array(9).fill(0), sec2 = Array(2).fill(0);
+  let photoBase64Array = [null, null, null]; 
+  let userModalMode = 'add';
+  
+  let fpDate, fpStart, fpEnd, fpDashStart, fpDashEnd;
+  let dtEval = null; 
+  let dtLeaderboard = null; 
+  let dtUsers = null; 
+  let trendChartInstance = null;
+  let currentDashTab = 'my'; 
+  
+  let isUpdatingTimeFilter = false; 
+
+  let dtAssessorSummary = null;
+
+
+  let zoneMappingData = []; // เพิ่มตัวแปรสำหรับเก็บผังโซน
+
+  const sec1Labels = ["พื้น/ผนัง/เพดาน", "โต๊ะเรียน", "การจัดวาง", "อุปกรณ์", "รองเท้า", "บอร์ด 1 (ความปลอดภัย)", "บอร์ด 2 (ข้อมูลห้อง)", "บอร์ด 3 (ชาติฯ)", "สิ่งแวดล้อม"];
+  
+  const sec1ImageUrls = [
+      "https://lh5.googleusercontent.com/d/1lICPnu4hXY9Fg1mXSsQ788BJcpijtbYk?text=รูปพื้นผนัง",   
+      "https://lh5.googleusercontent.com/d/1lICPnu4hXY9Fg1mXSsQ788BJcpijtbYk?text=รูปโต๊ะเรียน",  
+      "https://lh5.googleusercontent.com/d/1_JQ_UuGiuR8WlotfccW9awJtvY705jAy?text=รูปการจัดวาง",  
+      "https://lh5.googleusercontent.com/d/1_JQ_UuGiuR8WlotfccW9awJtvY705jAy?text=รูปอุปกรณ์",   
+      "https://lh5.googleusercontent.com/d/1ydxXWX9TevV4YJB0aBTuOj2RkdCrquVx?text=รูปรองเท้า",   
+      "https://lh5.googleusercontent.com/d/1XeKaheCttCTC01BEFQXtbSupP_kncgUq?text=รูปบอร์ด1",    
+      "https://lh5.googleusercontent.com/d/1XeKaheCttCTC01BEFQXtbSupP_kncgUq?text=รูปบอร์ด2",    
+      "https://lh5.googleusercontent.com/d/1XeKaheCttCTC01BEFQXtbSupP_kncgUq?text=รูปบอร์ด3",    
+      "https://lh5.googleusercontent.com/d/1XeKaheCttCTC01BEFQXtbSupP_kncgUq?text=รูปสิ่งแวดล้อม" 
+  ];
+
+  const sec2Labels = ["เครื่องแบบ", "ความเรียบร้อย"];
+  const sec2ImageUrls = [
+      "https://lh5.googleusercontent.com/d/1vGQqAlS-VISfVixA0rE40M9zG5aSlOih?text=รูปเครื่องแบบ",   
+      "https://lh5.googleusercontent.com/d/1vGQqAlS-VISfVixA0rE40M9zG5aSlOih?text=รูปความเรียบร้อย"  
+  ];
+
+  const thaiMonths = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+
+  function getShortThaiDate(dStr) {
+      if(!dStr) return "";
+      let d = new Date(dStr);
+      return d.getDate() + " " + thaiMonths[d.getMonth()] + " " + String(d.getFullYear()+543).substring(2);
+  }
+
+  function toggleTimeFilterMode() {
+      const mode = document.querySelector('input[name="timeFilterMode"]:checked').value;
+      const weekSelect = document.getElementById('filter-dash-week');
+      const dateGroup = document.getElementById('filter-date-group');
+      
+      isUpdatingTimeFilter = true; 
+
+      if(mode === 'week') {
+          weekSelect.classList.remove('hidden');
+          dateGroup.classList.add('hidden');
+          if(fpDashStart) fpDashStart.clear(); 
+          if(fpDashEnd) fpDashEnd.clear();
+      } else {
+          weekSelect.classList.add('hidden');
+          dateGroup.classList.remove('hidden');
+          weekSelect.value = 'ทั้งหมด';
+      }
+      
+      isUpdatingTimeFilter = false; 
+      renderPrivateDashboard();
+  }
+
+  window.onload = () => {
+    fpDate = flatpickr("#input-date", { locale: "th", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", defaultDate: "today", disableMobile: true,onChange: function(selectedDates, dateStr, instance) {autoAssignWeek(dateStr); 
+                  // สั่งเปลี่ยนสัปดาห์ออโต้เมื่อกดปฏิทิน
+              } });
+    fpStart = flatpickr("#filter-public-date-start", { locale: "th", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", disableMobile: true });
+    fpEnd = flatpickr("#filter-public-date-end", { locale: "th", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", disableMobile: true });
+    
+    fpDashStart = flatpickr("#filter-dash-date-start", { locale: "th", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", disableMobile: true, onChange: function() { if(!isUpdatingTimeFilter) renderPrivateDashboard(); } });
+    fpDashEnd = flatpickr("#filter-dash-date-end", { locale: "th", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", disableMobile: true, onChange: function() { if(!isUpdatingTimeFilter) renderPrivateDashboard(); } });
+
+    renderQuestions();
+    
+    apiCall("getSystemData").then(data => {
+        if (!data || data.error) {
+           Swal.fire('ข้อผิดพลาด', 'เกิดปัญหาในการดึงข้อมูล!<br>สาเหตุ: ' + (data ? data.error : "ไม่ทราบสาเหตุ"), 'error');
+           sysData = { baseScore: 200, activeWeek: "-", roomData: [], weekList: [] };
+        } else {
+           sysData = data;
+        }
+        
+        let activeWeekObj = sysData.weekList.find(w => w.name === sysData.activeWeek);
+        let activeWeekDisplay = sysData.activeWeek;
+        if(activeWeekObj && activeWeekObj.start) {
+             activeWeekDisplay += ' <span class="block sm:inline text-[11px] sm:text-sm text-amber-700 sm:text-amber-900 mt-0.5 sm:mt-0">(' + getShortThaiDate(activeWeekObj.start) + ' - ' + getShortThaiDate(activeWeekObj.end) + ')</span>';
+        }
+
+        document.getElementById('display-active-week').innerHTML = activeWeekDisplay || "-";
+        document.getElementById('display-base-score').innerHTML = '<i data-lucide="check-square" class="w-3 h-3"></i> ฐาน ' + sysData.baseScore + ' คะแนน';
+        calcTotal();
+
+        const weekSelect = document.getElementById('set-week');
+        const dashWeekFilter = document.getElementById('filter-dash-week');
+        const formWeekSelect = document.getElementById('input-week-select'); 
+
+        if(sysData.weekList) {
+            if(weekSelect) weekSelect.innerHTML = '';
+            if(dashWeekFilter) dashWeekFilter.innerHTML = '<option value="ทั้งหมด">ทุกสัปดาห์</option>';
+            if(formWeekSelect) formWeekSelect.innerHTML = ''; // ล้างค่ากล่องฟอร์ม
+            
+            sysData.weekList.forEach(w => {
+               let displayTxt = w.name;
+               if(w.start) displayTxt += " (" + getShortThaiDate(w.start) + "-" + getShortThaiDate(w.end) + ")";
+
+               if(weekSelect) weekSelect.innerHTML += '<option value="' + w.name + '">' + displayTxt + '</option>';
+               if(dashWeekFilter) dashWeekFilter.innerHTML += '<option value="' + w.name + '">' + displayTxt + '</option>';
+               
+               // เติมตัวเลือกสัปดาห์ในหน้าประเมิน
+               if(formWeekSelect) formWeekSelect.innerHTML += '<option value="' + w.name + '">' + w.name + '</option>'; 
+            });
+            
+            if(weekSelect) weekSelect.value = sysData.activeWeek;
+            if(dashWeekFilter) dashWeekFilter.value = sysData.activeWeek;
+            
+            // สั่งให้ตั้งค่าสัปดาห์ตามวันที่ปัจจุบันตอนโหลดหน้าเว็บเสร็จ
+            if(fpDate && fpDate.selectedDates[0]) {
+                 autoAssignWeek(fpDate.formatDate(fpDate.selectedDates[0], "Y-m-d"));
+            }
+        }
+
+        populateZones();
+        loadDashboardData(); 
+        lucide.createIcons();
+    }).catch(err => {
+        Swal.fire('ไม่สามารถเชื่อมต่อได้', 'กรุณารีเฟรชหน้าเว็บใหม่อีกครั้ง', 'error');
+    });
+  };
+
+  function switchView(view) {
+    document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+    
+    const target = document.getElementById('view-' + view);
+    if(target) target.classList.remove('hidden');
+    
+    const topNav = document.getElementById('top-nav');
+    
+    if(view !== 'public' && view !== 'login' && view !== 'manual') {
+      if(topNav) topNav.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('text-amber-400'); b.classList.add('text-blue-100'); });
+    } else {
+      if(topNav) topNav.classList.add('hidden');
+    }
+    
+    setTimeout(() => {
+        if(view === 'dashboard') { 
+            if(dtEval && currentDashTab !== 'leaderboard' && $('#table-eval-container').is(':visible')) { dtEval.columns.adjust(); }
+            if(dtLeaderboard && currentDashTab === 'leaderboard' && $('#table-leaderboard-container').is(':visible')) { dtLeaderboard.columns.adjust(); }
+            if(trendChartInstance) trendChartInstance.resize();
+        }
+        if(view === 'admin' && $('#users-dataTable').is(':visible')) { 
+            if(dtUsers) dtUsers.columns.adjust(); 
+        }
+    }, 150);
+
+    lucide.createIcons();
+  }
+
+  function populateZones() {
+    const zSelect = document.getElementById('input-zone');
+    if(!zSelect || !sysData.roomData || sysData.roomData.length === 0) return;
+    const zones = [...new Set(sysData.roomData.map(r => r.zone))].sort();
+    zSelect.innerHTML = '<option value="">-- เลือกโซน --</option>';
+    zones.forEach(z => zSelect.innerHTML += '<option value="' + z + '">โซน ' + z + '</option>');
+  }
+
+  function populateLevelsByZone() {
+    const selectedZone = document.getElementById('input-zone').value;
+    const lSelect = document.getElementById('input-level-select');
+    const rSelect = document.getElementById('input-room-select');
+    if(!lSelect || !rSelect) return;
+    rSelect.innerHTML = '<option value="">-- ห้อง --</option>';
+    lSelect.innerHTML = '<option value="">-- ชั้น --</option>';
+    if(!selectedZone) return;
+    const levels = [...new Set(sysData.roomData.filter(r => r.zone === selectedZone).map(r => r.level))].sort();
+    levels.forEach(l => lSelect.innerHTML += '<option value="' + l + '">ม.' + l + '</option>');
+  }
+
+  function populateRoomsByLevel() {
+    const selectedZone = document.getElementById('input-zone').value;
+    const selectedLevel = document.getElementById('input-level-select').value;
+    const rSelect = document.getElementById('input-room-select');
+    if(!rSelect) return;
+    rSelect.innerHTML = '<option value="">-- ห้อง --</option>';
+    if(!selectedLevel) return;
+    sysData.roomData.filter(r => r.zone === selectedZone && r.level === selectedLevel).forEach(r => {
+      rSelect.innerHTML += '<option value=\'{"level":"' + r.level + '","room":"' + r.room + '"}\'>ห้อง ' + r.room + ' (' + (r.roomNo || '-') + ')</option>';
+    });
+  }
+
+  // ✅ อัปเดตฟังก์ชันนี้: เปลี่ยนลิงก์รูปให้มาใช้ปุ่มเรียก SweetAlert แทน
+  function renderQuestions() {
+    const buildHtml = (arr, secNum) => {
+      let html = '';
+      arr.forEach((label, idx) => {
+        let btns = '';
+        for(let i=0; i<=5; i++) {
+          let activeClass = i === 0 ? 'bg-blue-900 text-white' : 'bg-slate-50 text-slate-600';
+          btns += '<button onclick="setScore(' + secNum + ',' + idx + ',' + i + ')" id="btn-s' + secNum + '-' + idx + '-' + i + '" class="flex-1 py-1 text-xs rounded border border-slate-200 ' + activeClass + '">' + i + '</button>';
+        }
+        
+        // ใช้ปุ่ม Button ธรรมดาเรียกฟังก์ชัน showQuestionImage()
+        html += '<div class="mb-3">' +
+                    '<div class="flex justify-between mb-1">' +
+                      '<button type="button" onclick="showQuestionImage(' + secNum + ', ' + idx + ')" class="text-xs font-bold text-slate-700 cursor-pointer hover:text-blue-600 underline decoration-dotted text-left flex items-center gap-1" title="ดูภาพตัวอย่าง">' +
+                          (idx+1) + '. ' + label + ' <i data-lucide="info" class="w-3 h-3 text-blue-500"></i>' +
+                      '</button>' +
+                      '<span id="badge-s' + secNum + '-' + idx + '" class="text-xs font-bold text-red-500">0</span>' +
+                    '</div>' +
+                    '<div class="flex gap-1">' + btns + '</div>' +
+                 '</div>';
+      });
+      return html;
+    };
+    
+    document.getElementById('sec1-questions').innerHTML = buildHtml(sec1Labels, 1);
+    document.getElementById('sec2-questions').innerHTML = buildHtml(sec2Labels, 2);
+    
+    setTimeout(() => { if(typeof lucide !== 'undefined') lucide.createIcons(); }, 100);
+  }
+
+
+  // นำฟังก์ชันนี้ไปวางไว้คู่กับ renderQuestions() ครับ
+  function showQuestionImage(secNum, idx) {
+      let label = secNum === 1 ? sec1Labels[idx] : sec2Labels[idx];
+      let imageUrl = secNum === 1 ? sec1ImageUrls[idx] : sec2ImageUrls[idx];
+      
+      // ถ้าไม่มีรูประบุไว้ ให้ใช้รูป Placehold ดัมมี่
+      if (!imageUrl) {
+          imageUrl = "https://placehold.co/800x600/1e3a8a/FFF?text=" + encodeURIComponent("ภาพตัวอย่าง: " + label);
+      }
+
+      Swal.fire({
+          title: '<span class="text-lg text-blue-900 font-bold">' + label + '</span>',
+          imageUrl: imageUrl,
+          imageAlt: 'ภาพตัวอย่างเกณฑ์การให้คะแนน',
+          confirmButtonText: 'ปิดหน้าต่าง',
+          confirmButtonColor: '#1e3a8a',
+          width: '1000px',
+          customClass: {
+              image: 'rounded-xl shadow-md border border-slate-200 w-full object-contain mt-2',
+              popup: 'rounded-2xl'
+          }
+      });
+  }
+  
+  function setScore(sec, idx, score) {
+    if(sec === 1) sec1[idx] = score; else sec2[idx] = score;
+    for(let i=0; i<=5; i++) {
+      let btn = document.getElementById('btn-s' + sec + '-' + idx + '-' + i);
+      if(!btn) continue;
+      if(i === score) { btn.classList.replace('bg-slate-50', 'bg-blue-900'); btn.classList.replace('text-slate-600', 'text-white'); }
+      else { btn.classList.replace('bg-blue-900', 'bg-slate-50'); btn.classList.replace('text-white', 'text-slate-600'); }
+    }
+    let badge = document.getElementById('badge-s' + sec + '-' + idx);
+    if(badge) {
+      badge.innerText = score;
+      badge.className = 'text-xs font-bold ' + (score >= 4 ? 'text-green-600' : (score >= 2 ? 'text-amber-500' : 'text-red-500'));
+    }
+    calcTotal();
+  }
+
+  function calcTotal() {
+    let s1T = Math.round(sec1.reduce((a,b)=>a+b,0) * 2.22);
+    let s2T = sec2.reduce((a,b)=>a+b,0) * 10;
+    if(document.getElementById('sec1-score-display')) document.getElementById('sec1-score-display').innerText = s1T;
+    if(document.getElementById('sec2-score-display')) document.getElementById('sec2-score-display').innerText = s2T;
+    if(document.getElementById('grand-total-display')) {
+       document.getElementById('grand-total-display').innerText = (s1T + s2T) + " / " + (sysData.baseScore || 200);
+    }
+    return { s1T, s2T };
+  }
+
+  function previewImage(e, idx) {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const MAX_W = 800; let w = img.width, h = img.height;
+        if(w > MAX_W) { h *= MAX_W/w; w = MAX_W; }
+        canvas.width = w; canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        
+        photoBase64Array[idx] = canvas.toDataURL('image/jpeg', 0.6).split(',')[1];
+        
+        document.getElementById('photo-preview-' + idx).src = 'data:image/jpeg;base64,' + photoBase64Array[idx];
+        document.getElementById('photo-preview-' + idx).classList.remove('hidden');
+        document.getElementById('photo-placeholder-' + idx).classList.add('hidden');
+        document.getElementById('btn-remove-photo-' + idx).classList.remove('hidden');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeImage(idx) {
+      photoBase64Array[idx] = null;
+      document.getElementById('photo-preview-' + idx).src = '';
+      document.getElementById('photo-preview-' + idx).classList.add('hidden');
+      document.getElementById('photo-placeholder-' + idx).classList.remove('hidden');
+      document.getElementById('btn-remove-photo-' + idx).classList.add('hidden');
+      document.getElementById('input-photo-' + idx).value = ''; 
+  }
+
+  function submitForm() {
+  if(currentUser.status === 'suspended') {
+      Swal.fire('ปฏิเสธการเข้าถึง', 'บัญชีของคุณถูกระงับการใช้งาน', 'error');
+      return;
+  }
+  const roomSelect = document.getElementById('input-room-select').value;
+  if(!roomSelect) {
+      Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกโซน ระดับชั้น และห้องให้ครบถ้วน', 'warning');
+      return;
+  }
+  
+  const rData = JSON.parse(roomSelect);
+  const { s1T, s2T } = calcTotal();
+
+  // 🛡️ ป้องกันตัวแปรค่าว่าง (หากเกิดกรณี RAM มือถือรีเซ็ตค่า)
+  if (!rData.level || !rData.room || !currentUser || !currentUser.name) {
+      Swal.fire('ข้อมูลสูญหาย', 'ระบบพบความผิดปกติของตัวแปร กรุณารีเฟรชหน้าจอแล้วลองใหม่อีกครั้ง', 'error');
+      return;
+  }
+
+  // 🔍 ตรวจสอบคะแนน 0 คะแนน (ป้องกันกรณีผู้ประเมินเผลอกดส่งโดยลืมเลือกข้อนั้น ๆ)
+  let zeroItems = [];
+  sec1.forEach((score, idx) => {
+      if (score === 0) {
+          let name = (typeof sec1Labels !== 'undefined' && sec1Labels[idx]) ? sec1Labels[idx] : `หัวข้อที่ ${idx + 1}`;
+          zeroItems.push(`ส่วนที่ 1 ข้อที่ ${idx + 1}: ${name}`);
+      }
+  });
+  sec2.forEach((score, idx) => {
+      if (score === 0) {
+          let name = (typeof sec2Labels !== 'undefined' && sec2Labels[idx]) ? sec2Labels[idx] : `หัวข้อที่ ${idx + 1}`;
+          zeroItems.push(`ส่วนที่ 2 ข้อที่ ${idx + 1}: ${name}`);
+      }
+  });
+
+  const btn = document.getElementById('btn-submit-form');
+  const dInput = fpDate && fpDate.selectedDates[0] ? fpDate.formatDate(fpDate.selectedDates[0], "Y-m-d") : document.getElementById('input-date').value;
+  const combinedPhotoUrl = photoBase64Array.filter(Boolean).join('|');
+
+  const payload = {
+    id: 0, level: rData.level, room: rData.room, date: dInput,
+
+    //แทรกบรรทัดนี้เพื่อดึงค่าจากกล่องเลือกสัปดาห์บนหน้าจอ
+    week: document.getElementById('input-week-select') ? document.getElementById('input-week-select').value : "", 
+
+    sec1: s1T, sec2: s2T, sec3: 0, totalScore: s1T + s2T,
+    feedback: document.getElementById('input-feedback').value,
+    sec1Scores: sec1, sec2Scores: sec2, photoUrl: combinedPhotoUrl, assessorName: currentUser.name
+  };
+
+  // 🚀 ฟังก์ชันจัดส่งข้อมูลประเมินขึ้นระบบเซิร์ฟเวอร์ (ย้ายมาจากโครงสร้างเดิมของอาจารย์)
+  const executeSubmit = () => {
+      Swal.fire({
+            title: '<span style="color:#007bff;">กำลังบันทึก...</span>', // 💙 สีน้ำเงินเดิมของอาจารย์
+            html: '<span style="color:red;">กรุณาอย่าปิดหน้าต่างนี้</span>', // ❤️ สีแดงเดิมของอาจารย์
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+              Swal.showLoading(); // แสดง spinner ดั้งเดิม
+            }
+          });
+
+      btn.innerHTML = 'กำลังบันทึก...'; btn.disabled = true;
+
+      apiCall("saveData", { record: payload }).then(res => {
+    btn.innerHTML = '<i data-lucide="save"></i> บันทึกผลประเมิน'; 
+    btn.disabled = false; 
+    lucide.createIcons();
+    
+    if(res.success) { 
+        resetForm(); 
+        loadDashboardData(); 
+        
+        // โชว์แจ้งเตือนสำเร็จ แล้วใช้ .then() รอให้มันปิดตัวลงก่อน
+        Swal.fire({ 
+            title: 'บันทึกสำเร็จ!', 
+            icon: 'success', 
+            timer: 1500, 
+            showConfirmButton: false 
+        }).then(() => {
+            // หน่วงเวลาเล็กน้อยให้หน้าจอคลายล็อก แล้วค่อยเลื่อนขึ้นบนสุด
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 500);
+        });
+    } else {
+        Swal.fire('เกิดข้อผิดพลาด', res.message, 'error');
+    }
+}).catch(err => {
+    // จัดการกรณีเน็ตหลุด หรือติดต่อเซิร์ฟเวอร์ไม่ได้ (แทน withFailureHandler)
+    btn.innerHTML = '<i data-lucide="save"></i> บันทึกผลประเมิน'; 
+    btn.disabled = false; 
+    lucide.createIcons();
+    Swal.fire('เชื่อมต่อล้มเหลว', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ โปรดตรวจสอบอินเทอร์เน็ต', 'error');
+});
+  };
+
+  // ⚠️ หากตรวจพบว่ามีข้อที่ยังเป็น 0 คะแนน ให้โชว์กล่องแจ้งเตือนรายการข้อและกดยืนยัน
+  if (zeroItems.length > 0) {
+      Swal.fire({
+          title: '<span style="color:#e11d48;">ตรวจพบข้อที่ให้ 0 คะแนน!</span>',
+          html: `<div class="text-left text-xs md:text-sm text-slate-600">
+                  คุณประเมินได้ <b class="text-red-600 font-bold">0 คะแนน</b> ในข้อดังต่อไปนี้:<br><br>
+                  <div class="max-h-40 overflow-y-auto bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-700 space-y-1.5 leading-relaxed no-scrollbar">
+                    ${zeroItems.map(item => `<div>• ${item}</div>`).join('')}
+                  </div>
+                  <br>
+                 <span class="text-[14px] text-red-600 block mt-1 italic font-bold">* คุณต้องการยืนยันที่จะบันทึกคะแนนเป็น 0 ในข้อดังกล่าวใช่หรือไม่? </span>
+                 </div>`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#e11d48', // ปุ่มแดงยืนยัน
+          cancelButtonColor: '#475569',  // ปุ่มเทายกเลิก
+          confirmButtonText: 'ใช่, ยืนยันผลการประเมิน',
+          cancelButtonText: 'กลับไปแก้ไข'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              executeSubmit(); // ดำเนินการบันทึกตามปกติ
+          }
+      });
+  } else {
+      executeSubmit(); // ไม่มีข้อที่ให้ 0 คะแนน ดำเนินการบันทึกทันที
+  }
+}
+
+
+    function resetForm() {
+    // document.getElementById('input-zone').value = "";
+    //document.getElementById('input-level-select').innerHTML = '<option value="">-- ชั้น --</option>';
+    //document.getElementById('input-level-select').value = "";
+    //document.getElementById('input-room-select').innerHTML = '<option value="">-- ห้อง --</option>';
+    document.getElementById('input-feedback').value = "";
+    sec1.fill(0); sec2.fill(0);
+    renderQuestions(); calcTotal();
+    
+    for(let i=0; i<3; i++) {
+        removeImage(i);
+    }
+    
+    // 🔴 ส่วนที่ปรับแก้: รีเซ็ตวันที่ แล้วบังคับให้กล่องสัปดาห์รีเซ็ตตาม
+    if (typeof fpDate !== 'undefined' && fpDate) {
+        fpDate.setDate(new Date()); // กลับมาเป็นวันปัจจุบัน
+        let todayStr = fpDate.formatDate(fpDate.selectedDates[0], "Y-m-d");
+        
+        // สั่งให้สัปดาห์เปลี่ยนตามวันนี้
+        if (typeof autoAssignWeek === 'function') {
+            autoAssignWeek(todayStr); 
+        }
+          } 
+      }
+
+  function performLogin() {
+    const u = document.getElementById('login-user').value;
+    const p = document.getElementById('login-pass').value;
+    const btn = document.getElementById('btn-login-submit');
+    btn.innerText = 'กำลังเข้าสู่ระบบ...'; btn.disabled = true;
+
+    apiCall("loginUser", { username: u, password: p }).then(res => {
+      btn.innerText = 'เข้าสู่ระบบ'; btn.disabled = false;
+      if(res.success) {
+        currentUser = res.user;
+        document.getElementById('header-subtitle').innerText = currentUser.name + ' (' + currentUser.role + ')';
+        document.getElementById('btn-login-nav').classList.add('hidden');
+        document.getElementById('btn-logout-nav').classList.remove('hidden');
+        setupRoleUI();
+        switchView('form');
+        loadDashboardData(); 
+      } else {
+        Swal.fire('เข้าสู่ระบบไม่สำเร็จ', res.message, 'error');
+      }
+    });
+  }
+
+  function logout() {
+    currentUser = null;
+    currentDashTab = 'my';
+    document.getElementById('header-subtitle').innerText = 'Public View';
+    document.getElementById('btn-login-nav').classList.remove('hidden');
+    document.getElementById('btn-logout-nav').classList.add('hidden');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    resetForm();
+    switchView('public');
+    applyPublicFilter();
+  }
+
+  function loadUsers(callback) {
+    apiCall("getUsers").then(data => {
+      allUsers = data;
+      let tbData = [];
+      allUsers.forEach((u, idx) => {
+        if(currentUser && currentUser.role === 'admin' && (u.role === 'Superadmin' || u.levelClass != currentUser.levelClass)) return;
+        
+        let actions = '<div class="flex gap-1 justify-center"><button onclick="openUserModal(\'edit\', ' + idx + ')" class="p-1 bg-slate-100 text-blue-700 hover:bg-blue-200 rounded transition"><i data-lucide="edit" class="w-3 h-3"></i></button>';
+        if(currentUser && u.username !== currentUser.username) {
+            actions += '<button onclick="delUser(' + idx + ')" class="p-1 bg-slate-100 text-red-700 hover:bg-red-200 rounded transition"><i data-lucide="trash-2" class="w-3 h-3"></i></button>';
+        }
+        actions += '</div>';
+
+        let levelStr = u.levelClass !== '-' ? 'ม.' + u.levelClass : '-';
+        let statusStr = u.status === 'active' ? '🟢 ปกติ' : '🔴 ระงับ';
+        tbData.push([ u.name, u.username, u.role, levelStr, statusStr, actions ]);
+      });
+
+      if (dtUsers) { 
+          dtUsers.clear().rows.add(tbData).draw();
+      } else {
+          dtUsers = $('#users-dataTable').DataTable({
+              data: tbData,
+              deferRender: true, 
+              columns: [ { title: "ชื่อ-สกุล" }, { title: "Username" }, { title: "สิทธิ์" }, { title: "ชั้นที่ดูแล (กลุ่ม)", className: "dt-center" }, { title: "สถานะ", className: "dt-center" }, { title: "จัดการ", className: "dt-center", orderable: false } ],
+              responsive: false, 
+              scrollX: true,
+              language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/th.json' }, 
+              pageLength: 10, 
+              drawCallback: function() { lucide.createIcons(); }
+          });
+      }
+
+      if(callback) callback(); 
+    });
+  }
+
+  function setupRoleUI() {
+    const btnAddUser = document.querySelector('button[onclick*="openUserModal(\'add\'"]');
+    const adminNav = document.getElementById('nav-btn-admin');
+    const saPanel = document.getElementById('superadmin-panel');
+    const dashTabs = document.getElementById('dashboard-tabs');
+    const assSearch = document.getElementById('filter-dash-assessor');
+
+    if(btnAddUser) btnAddUser.classList.add('hidden');
+    if(adminNav) adminNav.classList.add('hidden'); 
+    if(saPanel) saPanel.classList.add('hidden');
+    if(dashTabs) dashTabs.classList.add('hidden');
+    if(assSearch) assSearch.classList.add('hidden'); 
+
+    if(currentUser && (currentUser.role === 'admin' || currentUser.role === 'Superadmin')) {
+      if(adminNav) adminNav.classList.remove('hidden');
+      if(dashTabs) dashTabs.classList.remove('hidden'); 
+      if(assSearch) assSearch.classList.remove('hidden'); 
+
+      if(currentUser.role === 'Superadmin') {
+        if(saPanel) saPanel.classList.remove('hidden');
+        if(btnAddUser) btnAddUser.classList.remove('hidden'); 
+      } 
+      
+      loadUsers(() => {
+          setDashboardTab('admin'); 
+          renderPrivateDashboard(); 
+      });
+    } else {
+      setDashboardTab('my'); 
+    }
+  }
+
+  function handleWeekChange() {
+      populateDashRooms();
+      renderPrivateDashboard();
+  }
+
+  function setDashboardTab(tabName) {
+    currentDashTab = tabName;
+    ['my', 'admin', 'leaderboard'].forEach(t => {
+      let btn = document.getElementById('tab-btn-' + t);
+      if(!btn) return;
+      if(t === tabName) {
+        btn.classList.replace('text-slate-500', 'text-blue-800');
+        btn.classList.replace('hover:bg-slate-50', 'bg-blue-100');
+      } else {
+        btn.classList.replace('text-blue-800', 'text-slate-500');
+        btn.classList.replace('bg-blue-100', 'hover:bg-slate-50');
+      }
+    });
+
+    const lSelect = document.getElementById('filter-dash-level');
+    const filters = document.getElementById('dashboard-filters');
+    const adminTools = document.getElementById('admin-tools');
+    const tableEval = document.getElementById('table-eval-container');
+    const tableLead = document.getElementById('table-leaderboard-container');
+    const dashTitle = document.getElementById('dashboard-title');
+    const superAdminAssessorFilter = document.getElementById('filter-dash-assessor-level');
+    const chartSection = document.getElementById('chart-section'); 
+
+    if(lSelect) {
+         lSelect.disabled = false;
+         lSelect.innerHTML = '<option value="ทั้งหมด">ระดับชั้นทั้งหมด</option>';
+         ['1','2','3','4','5','6'].forEach(v => { lSelect.innerHTML += '<option value="' + v + '">ม.' + v + '</option>'; });
+    }
+
+    if(tabName === 'leaderboard') {
+       filters.classList.remove('hidden'); 
+       document.getElementById('filter-dash-room').classList.add('hidden'); 
+       document.getElementById('filter-dash-assessor').classList.add('hidden');
+       
+       if(adminTools) { adminTools.classList.add('hidden'); adminTools.classList.remove('grid'); }
+       if(superAdminAssessorFilter) superAdminAssessorFilter.classList.add('hidden'); 
+
+       if(currentUser && currentUser.role === 'Superadmin') { 
+           if(chartSection) chartSection.classList.remove('hidden'); 
+       } else { 
+           if(chartSection) chartSection.classList.add('hidden'); 
+           
+           if(lSelect && currentUser && currentUser.role === 'admin') {
+               lSelect.innerHTML = '<option value="' + currentUser.levelClass + '">เฉพาะ ม.' + currentUser.levelClass + '</option>';
+               lSelect.value = currentUser.levelClass;
+               lSelect.disabled = true;
+           }
+       }
+       
+       tableEval.classList.add('hidden');
+       tableLead.classList.remove('hidden');
+       dashTitle.innerText = "ตารางสรุปผลจัดอันดับ";
+    } else {
+       filters.classList.remove('hidden');
+       document.getElementById('filter-dash-room').classList.remove('hidden');
+       
+       if(currentUser && currentUser.role !== 'กรรมการ') document.getElementById('filter-dash-assessor').classList.remove('hidden');
+       
+       if(tabName === 'admin' && currentUser && currentUser.role === 'Superadmin') { 
+           if(adminTools) { adminTools.classList.remove('hidden'); adminTools.classList.add('grid'); }
+           if(superAdminAssessorFilter) superAdminAssessorFilter.classList.remove('hidden'); 
+       } else {
+           if(adminTools) { adminTools.classList.add('hidden'); adminTools.classList.remove('grid'); }
+           if(superAdminAssessorFilter) superAdminAssessorFilter.classList.add('hidden');
+       }
+       
+       tableEval.classList.remove('hidden');
+       tableLead.classList.add('hidden');
+       dashTitle.innerText = tabName === 'my' ? "การประเมินของฉัน" : "ข้อมูลทั้งหมดของกลุ่มกรรมการ";
+    }
+    
+    populateDashRooms();
+    renderPrivateDashboard();
+
+    setTimeout(() => {
+        if (tabName === 'leaderboard' && dtLeaderboard && $('#table-leaderboard-container').is(':visible')) {
+            dtLeaderboard.columns.adjust();
+        }
+        if (tabName !== 'leaderboard' && dtEval && $('#table-eval-container').is(':visible')) {
+            dtEval.columns.adjust();
+        }
+    }, 150);
+  }
+
+    function loadDashboardData() {
+        apiCall("getAllDashboardData").then(response => {
+    let rawData = [];
+    
+    // ดักไว้เผื่อระบบส่งมาเป็น Text (String) หรือ Object (JSON)
+    try { 
+        rawData = (typeof response === 'string') ? JSON.parse(response) : response; 
+    } catch(e) { 
+        rawData = []; 
+    }
+    
+    if (rawData && rawData.length > 0) {
+        if (Array.isArray(rawData[0])) {
+            allRecords = rawData.map(row => ({
+                id: row[0], timestamp: row[1], level: String(row[2]), room: String(row[3]), date: row[4],
+                sec1: row[5], sec2: row[6], sec3: row[7] || 0, totalScore: row[8], feedback: row[9],
+                s1: [row[10],row[11],row[12],row[13],row[14],row[15],row[16],row[17],row[18]], 
+                s2: [row[19],row[20]], photo: row[21], assessor: row[22], week: row[23]
+            }));
+        } else { allRecords = rawData; }
+    } else { allRecords = []; }
+    
+    // 🚨 เรียก API โหลดข้อมูลโซนต่อทันทีหลังจากโหลดข้อมูลประเมินเสร็จ
+    apiCall("getZoneMapping").then(zoneData => {
+        zoneMappingData = zoneData; // เก็บผังโซนไว้ในความจำระบบ
+        
+        // เรียกฟังก์ชันวาดหน้าจอต่างๆ ตามปกติ
+        applyPublicFilter(); 
+        if(currentUser) { populateDashRooms(); renderPrivateDashboard(); }
+        if (typeof renderAssessorSummary === 'function') {renderAssessorSummary();}
+        
+    });
+});
+      }
+  
+
+  function getCalcScore(r) { return sysData.baseScore === 300 ? Number(r.sec1)+Number(r.sec2)+Number(r.sec3) : Number(r.sec1)+Number(r.sec2); }
+
+ function applyPublicFilter() {
+  const lvlFilter = document.getElementById('filter-public-level').value;
+  const startStr = fpStart && fpStart.selectedDates[0] ? fpStart.formatDate(fpStart.selectedDates[0], "Y-m-d") : "";
+  const endStr = fpEnd && fpEnd.selectedDates[0] ? fpEnd.formatDate(fpEnd.selectedDates[0], "Y-m-d") : "";
+
+  let filtered = allRecords;
+  if(lvlFilter !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.level).trim() === String(lvlFilter).trim());
+  if(startStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) >= startStr);
+  if(endStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) <= endStr);
+
+  let stats = {};
+  filtered.forEach(r => {
+    let key = r.level + '-' + r.room;
+    if(!stats[key]) stats[key] = { level: r.level, room: r.room, sum: 0, count: 0 };
+    stats[key].sum += getCalcScore(r); stats[key].count++;
+  });
+
+  // จัดกลุ่มและคำนวณคะแนนเฉลี่ย พร้อมเรียงจากมากไปน้อย และดึงมาแสดงสูงสุด 10 ห้องหลัก (Top 10)
+  let top10 = Object.values(stats).map(s => ({...s, avg: Math.round(s.sum/s.count)})).sort((a,b) => b.avg - a.avg).slice(0, 10);
+  let html = top10.length === 0 ? '<div class="text-center text-slate-500 py-6 bg-white rounded-xl shadow-sm border border-slate-100">ไม่มีข้อมูลในช่วงที่ระบุ</div>' : '';
+  
+  let currentRank = 1;       // ตัวแปรเก็บอันดับปัจจุบันที่จะแสดงผล
+  let previousScore = null;   // ตัวแปรเก็บคะแนนของห้องก่อนหน้าเพื่อใช้ตรวจดูว่าเท่ากันหรือไม่
+
+  top10.forEach((r, idx) => {
+    // 💡 [Logic สำคัญ] ตรวจสอบเรื่องคะแนนร่วม (Tie Ranking)
+    if (previousScore !== null) {
+      if (r.avg < previousScore) {
+        currentRank = idx + 1; // อัปเดตอันดับตามตำแหน่งจริงเมื่อคะแนนรอบนี้ต่ำกว่ารอบที่แล้ว
+      }
+      // หากคะแนนเท่ากัน (r.avg === previousScore) จะไม่เข้าเงื่อนไขนี้ และยังคงใช้อันดับ (currentRank) เดิมร่วมกันกับห้องก่อนหน้า
+    }
+    
+    previousScore = r.avg; // บันทึกคะแนนของห้องนี้ไว้ตรวจสอบในรอบถัดไป
+
+    // ปรับการเช็คสิทธิสีของ Badge: ห้องทั้งหมดที่อยู่อันดับ 1, 2, 3 (รวมถึงอันดับร่วม) จะได้ใช้ป้ายสีทอง ส่วนที่เหลือเป็นสีเทา
+    let badgeClass = currentRank <= 3 ? 'bg-amber-400 text-blue-900' : 'bg-slate-200 text-slate-600';
+    
+    html += '<div class="bg-white p-3 rounded-xl flex items-center justify-between border border-slate-100 shadow-sm">' +
+                '<div class="flex items-center gap-3">' +
+                    // แสดงเครื่องหมาย # และอันดับร่วมจริง (currentRank) แทนเลขวนรอบเดิม (idx + 1)
+                    '<div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ' + badgeClass + '">#' + currentRank + '</div>' +
+                    '<div><h4 class="font-bold text-slate-800 text-sm">ม.' + r.level + '/' + r.room + '</h4><p class="text-[10px] text-slate-500">ประเมิน ' + r.count + ' ครั้ง</p></div>' +
+                '</div>' +
+                '<div class="font-black text-blue-900 text-lg">' + r.avg + '</div>' +
+             '</div>';
+  });
+  
+  if(document.getElementById('public-list')) document.getElementById('public-list').innerHTML = html;
+}
+
+  function getScopedRecords() {
+      let records = allRecords;
+      if (!currentUser) return records;
+
+      if (currentDashTab === 'my') {
+          records = records.filter(r => String(r.assessor).trim() === String(currentUser.name).trim());
+      } else if (currentDashTab === 'admin' || currentDashTab === 'leaderboard') {
+          if (currentUser.role === 'admin') {
+              let allowedAssessors = allUsers.filter(u => String(u.levelClass) === String(currentUser.levelClass)).map(u => String(u.name).trim());
+              if (allowedAssessors.length === 0) allowedAssessors.push(String(currentUser.name).trim());
+              records = records.filter(r => allowedAssessors.includes(String(r.assessor).trim()));
+          } else if (currentUser.role === 'Superadmin') {
+              let assLvlF = document.getElementById('filter-dash-assessor-level');
+              if (assLvlF && assLvlF.value !== 'ทั้งหมด' && !assLvlF.classList.contains('hidden')) {
+                  let allowedAssessors = allUsers.filter(u => String(u.levelClass) === String(assLvlF.value)).map(u => String(u.name).trim());
+                  records = records.filter(r => allowedAssessors.includes(String(r.assessor).trim()));
+              }
+          }
+      }
+      return records;
+  }
+
+ function populateDashRooms() {
+    const lvlF = document.getElementById('filter-dash-level').value;
+    const roomF = document.getElementById('filter-dash-room');
+    const chartSelector = document.getElementById('chart-room-selector');
+    const chartControls = document.getElementById('chart-controls');
+    
+    if(!roomF) return;
+
+    // 🛠️ Helper อัจฉริยะ (ให้ค้นหาชื่อห้องได้แม่นยำขึ้นแบบเดียวกับตาราง)
+    const normLvl = (val) => {
+        let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+        let m = s.match(/\d+/);
+        return m ? m[0].replace(/^0+/, '') || "0" : s;
+    };
+    const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+    
+    const currentRoom = roomF.value;
+    roomF.innerHTML = '<option value="ทั้งหมด">ทุกห้อง</option>';
+    
+    if(chartSelector) {
+        if(currentDashTab !== 'leaderboard' || !currentUser || currentUser.role !== 'Superadmin') {
+             chartSelector.innerHTML = '';
+             if(chartControls) chartControls.classList.add('hidden');
+        } else if (lvlF === 'ทั้งหมด') {
+             chartSelector.innerHTML = '<span class="text-xs text-amber-600 font-bold self-center bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">' +
+                 '<i data-lucide="alert-circle" class="w-4 h-4 inline mb-0.5"></i> กรุณาเลือกระดับชั้นจากตัวกรองด้านบนเพื่อดูกราฟวิเคราะห์และตัวเลือกห้อง' +
+             '</span>';
+             if(chartControls) chartControls.classList.add('hidden');
+        } else {
+             chartSelector.innerHTML = '<span class="text-xs font-bold text-slate-600 self-center bg-slate-100 px-3 py-1.5 rounded-md">เลือกห้อง:</span>';
+             if(chartControls) chartControls.classList.remove('hidden');
+        }
+    }
+    
+    let availableRecords = typeof getScopedRecords === 'function' ? getScopedRecords() : allRecords;
+
+    if(lvlF !== 'ทั้งหมด') availableRecords = availableRecords.filter(r => normLvl(r.level) === normLvl(lvlF));
+
+    // กรองและเรียงลำดับหมายเลขห้อง
+    const rooms = [...new Set(availableRecords.map(r => normRm(r.room)))].filter(Boolean).sort((a,b)=> parseFloat(a) - parseFloat(b));
+    
+    rooms.forEach((rm, idx) => {
+        roomF.innerHTML += '<option value="' + rm + '">ห้อง ' + rm + '</option>';
+        if(chartSelector && currentDashTab === 'leaderboard' && lvlF !== 'ทั้งหมด' && currentUser && currentUser.role === 'Superadmin') {
+            let isChecked = idx < 3 ? 'checked' : '';
+            chartSelector.innerHTML += '<label class="flex items-center text-xs gap-1 cursor-pointer bg-white px-2 py-1 rounded border border-slate-200 hover:bg-blue-50 transition">' +
+                '<input type="checkbox" class="chart-room-cb" value="' + rm + '" onchange="renderAdminChart()" ' + isChecked + '> ' + rm +
+            '</label>';
+        }
+    });
+    
+    if (rooms.includes(normRm(currentRoom))) roomF.value = currentRoom;
+    if (currentDashTab === 'leaderboard' && currentUser && currentUser.role === 'Superadmin' && typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function selectAllChartRooms(checkStatus) {
+      document.querySelectorAll('.chart-room-cb').forEach(cb => cb.checked = checkStatus);
+      renderAdminChart();
+  }
+
+  function toggleChartSize() {
+      const container = document.getElementById('chart-canvas-container');
+      const btn = document.getElementById('btn-chart-size');
+      if (container.classList.contains('h-56')) {
+          container.classList.replace('h-56', 'h-[500px]'); 
+          btn.innerHTML = '<i data-lucide="minimize-2" class="w-3 h-3"></i> ย่อกราฟ';
+      } else {
+          container.classList.replace('h-[500px]', 'h-56'); 
+          btn.innerHTML = '<i data-lucide="maximize-2" class="w-3 h-3"></i> ขยายกราฟ';
+      }
+      lucide.createIcons();
+      if (trendChartInstance) setTimeout(() => trendChartInstance.resize(), 300);
+  }
+
+function renderAdminChart() {
+      if(!currentUser || currentUser.role !== 'Superadmin') return;
+
+      const chartCanvas = document.getElementById('trendChart');
+      if(!chartCanvas || currentDashTab !== 'leaderboard') return;
+      
+      const lvlF = document.getElementById('filter-dash-level').value;
+      if (lvlF === 'ทั้งหมด') {
+          if(trendChartInstance) trendChartInstance.destroy();
+          document.getElementById('chart-canvas-container').classList.add('hidden');
+          return;
+      }
+      
+      document.getElementById('chart-canvas-container').classList.remove('hidden');
+
+      // 🛠️ Helper
+      const normLvl = (val) => {
+          let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+          let m = s.match(/\d+/);
+          return m ? m[0].replace(/^0+/, '') || "0" : s;
+      };
+      const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+      
+      const targetLevel = normLvl(lvlF);
+      const selectedRooms = Array.from(document.querySelectorAll('.chart-room-cb:checked')).map(cb => normRm(cb.value));
+      let weeks = sysData.weekList.map(w => w.name);
+      let datasets = [];
+      let scopedData = typeof getScopedRecords === 'function' ? getScopedRecords() : allRecords;
+      
+      let levelAvgs = weeks.map(w => {
+          let rcds = scopedData.filter(r => normLvl(r.level) === targetLevel && String(r.week).trim() === String(w).trim());
+          if(rcds.length === 0) return null;
+          let sum = rcds.reduce((acc, curr) => acc + (typeof getCalcScore === 'function' ? getCalcScore(curr) : (curr.totalScore || 0)), 0);
+          return Math.round(sum / rcds.length);
+      });
+      
+      datasets.push({
+          label: 'เฉลี่ย ม.' + lvlF,
+          data: levelAvgs,
+          borderColor: '#94a3b8', borderWidth: 3, borderDash: [5, 5], tension: 0.3, spanGaps: true, pointRadius: 6,
+          datalabels: { display: true, color: '#334155', align: 'top', font: { size: 10, weight: 'bold' } }
+      });
+
+      const colors = ['#2563eb', '#ea580c', '#16a34a', '#9333ea', '#eab308', '#ec4899', '#0ea5e9'];
+      selectedRooms.forEach((rm, idx) => {
+          let roomScores = weeks.map(w => {
+              // ✅ จุดแก้บั๊กสำคัญ: เปลี่ยนจากหาข้อมูลแรก (.find) ไปเป็นการหา "คะแนนเฉลี่ย" ของห้องในสัปดาห์นั้น ๆ 
+              let rcds = scopedData.filter(r => normLvl(r.level) === targetLevel && normRm(r.room) === rm && String(r.week).trim() === String(w).trim());
+              if(rcds.length === 0) return null;
+              
+              let sum = rcds.reduce((acc, curr) => acc + (typeof getCalcScore === 'function' ? getCalcScore(curr) : (curr.totalScore || 0)), 0);
+              return Math.round(sum / rcds.length);
+          });
+          
+          datasets.push({
+              label: 'ห้อง ' + rm,
+              data: roomScores,
+              borderColor: colors[idx % colors.length], backgroundColor: colors[idx % colors.length],
+              borderWidth: 2, tension: 0.3, spanGaps: true, pointRadius: 6, pointHoverRadius: 11,
+              datalabels: {
+                  display: true, color: '#ffffff', align: 'center', font: { size: 10, weight: 'bold' },
+                  formatter: function(value, context) { return context.dataset.label.replace('ห้อง ', ''); }
+              }
+          });
+      });
+
+      if(trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(chartCanvas, {
+          type: 'line', data: { labels: weeks, datasets: datasets },
+          options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } }, datalabels: {} },
+              // scales: { y: { suggestedMin: sysData.baseScore * 0.5, suggestedMax: sysData.baseScore } }
+              scales: { 
+                  y: { 
+                      min: 170, // บังคับจุดต่ำสุดของกราฟที่ 150
+                      max: 205, // บังคับจุดสูงสุดของกราฟที่ 200 (หรือจะเปลี่ยนเป็น sysData.baseScore ก็ได้)
+                      ticks: {
+                          stepSize: 5 // ให้ตัวเลขด้านข้างขยับทีละ 10 (150, 160, 170...)
+                      }
+                      } 
+                  }
+          }
+      });
+  }
+
+function renderPrivateDashboard() {
+    if(!currentUser) return;
+
+    // Helper อัจฉริยะ: ดึงเฉพาะตัวเลข ป้องกันกรรมการพิมพ์ "ม.1" แล้วระบบหาไม่เจอ
+    const normLvl = (val) => {
+        let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+        let m = s.match(/\d+/);
+        return m ? m[0].replace(/^0+/, '') || "0" : s;
+    };
+    const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+
+    const weekF = document.getElementById('filter-dash-week').value;
+    const lvlF = document.getElementById('filter-dash-level').value;
+    const roomF = document.getElementById('filter-dash-room').value;
+    const assF = document.getElementById('filter-dash-assessor') ? document.getElementById('filter-dash-assessor').value.toLowerCase() : "";
+    
+    const timeMode = document.querySelector('input[name="timeFilterMode"]:checked');
+    const isDateMode = timeMode && timeMode.value === 'date';
+
+    const dashStartStr = (isDateMode && typeof fpDashStart !== 'undefined' && fpDashStart && fpDashStart.selectedDates[0]) ? fpDashStart.formatDate(fpDashStart.selectedDates[0], "Y-m-d") : "";
+    const dashEndStr = (isDateMode && typeof fpDashEnd !== 'undefined' && fpDashEnd && fpDashEnd.selectedDates[0]) ? fpDashEnd.formatDate(fpDashEnd.selectedDates[0], "Y-m-d") : "";
+
+    // ขยับตัวแปร cDashTab ขึ้นมาก่อน เพื่อให้ระบบรู้ว่าตอนนี้อยู่แท็บไหน
+    let cDashTab = typeof currentDashTab !== 'undefined' ? currentDashTab : 'admin';
+
+    // แทรกบรรทัดนี้ลงไปตรงนี้ครับ 
+        if (typeof renderAssessorChecklist === 'function') renderAssessorChecklist();
+
+
+    // 🚨 แก้ไขบั๊กงานของฉัน: เช็คก่อนว่าอยู่แท็บ 'my' หรือไม่ ถ้าใช่ให้กรองเฉพาะชื่อตัวเอง
+    let filtered = allRecords.filter(r => {
+        if (cDashTab === 'my') {
+            return String(r.assessorName || r.assessor).trim() === String(currentUser.name).trim();
+        } else if (currentUser.role === 'admin') {
+            return normLvl(r.level) === normLvl(currentUser.levelClass);
+        } else if (currentUser.role === 'กรรมการ') {
+            return String(r.assessorName || r.assessor).trim() === String(currentUser.name).trim();
+        }
+        return true;
+    });
+
+    if(typeof renderAdminChart === 'function') renderAdminChart();
+
+    // ==========================================================
+    // 🏆 ส่วนของ Leaderboard (ตอนที่คลิกแท็บสรุปลำดับ)
+    // ==========================================================
+    if(cDashTab === 'leaderboard') {
+       if ($.fn.DataTable.isDataTable('#leaderboard-dataTable')) { 
+           $('#leaderboard-dataTable').DataTable().clear().destroy(); 
+           $('#leaderboard-dataTable').empty(); 
+       }
+       
+       let targetLevel = lvlF;
+       if(currentUser.role === 'admin') targetLevel = currentUser.levelClass; 
+
+       let roomsInLevel = typeof sysData !== 'undefined' && sysData.roomData ? sysData.roomData : [];
+       
+       if(targetLevel !== 'ทั้งหมด') {
+           roomsInLevel = roomsInLevel.filter(r => normLvl(r.level) === normLvl(targetLevel));
+       }
+
+       let tbData = roomsInLevel.map(room => {
+           let evals = filtered.filter(r => {
+               if(normLvl(r.level) !== normLvl(room.level) || normRm(r.room) !== normRm(room.room)) return false;
+               if(!isDateMode && weekF !== 'ทั้งหมด' && String(r.week).trim() !== String(weekF).trim()) return false;
+               if(isDateMode) {
+                   if(dashStartStr && String(r.date).substring(0, 10) < dashStartStr) return false;
+                   if(dashEndStr && String(r.date).substring(0, 10) > dashEndStr) return false;
+               }
+               return true;
+           });
+
+           let count = evals.length;
+           let avg = 0;
+           if(count > 0) {
+               let sum = evals.reduce((acc, curr) => acc + (typeof getCalcScore === 'function' ? getCalcScore(curr) : (curr.totalScore || 0)), 0);
+               avg = Math.round(sum / count);
+               let baseS = (typeof sysData !== 'undefined' && sysData.baseScore) ? sysData.baseScore : 300;
+               if (avg > baseS) avg = baseS; 
+           }
+           
+           return {
+               roomName: room.level + '/' + room.room,
+               roomNo: room.roomNo || '-',
+               count: count,
+               avgScore: count > 0 ? avg : -1
+           };
+       });
+
+       tbData.sort((a,b) => b.avgScore - a.avgScore);
+
+       // จัดอันดับร่วมแบบข้ามตำแหน่ง (1, 1, 3, 4)
+       let currentDisplayRank = 1;
+       let actualPosition = 1; 
+       let previousScore = null;
+
+       let finalTbData = tbData.map((r) => {
+           let rankHtml = '';
+           let scoreHtml = '';
+
+           if (r.avgScore === -1) {
+               rankHtml = '<span class="text-slate-300">-</span>';
+               scoreHtml = '<span class="text-slate-400">ไม่มีคะแนน</span>';
+           } else {
+               if (previousScore !== null && r.avgScore < previousScore) {
+                   currentDisplayRank = actualPosition;
+               }
+               previousScore = r.avgScore;
+               let badgeRank = currentDisplayRank;
+               actualPosition++;
+
+               let badgeColor = badgeRank <= 3 ? 'bg-amber-400 text-blue-900 shadow-sm' : 'bg-slate-200 text-slate-700';
+               rankHtml = '<div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mx-auto ' + badgeColor + '">#' + badgeRank + '</div>';
+               scoreHtml = '<span class="text-amber-600 font-bold">' + r.avgScore + '</span>';
+           }
+
+           return [ rankHtml, r.roomName, r.roomNo, r.count, scoreHtml ];
+       });
+
+       dtLeaderboard = $('#leaderboard-dataTable').DataTable({
+          data: finalTbData, deferRender: true, 
+          columns: [ 
+             { title: "อันดับ", className: "dt-center w-12", orderable: false }, 
+             { title: "ห้อง", className: "dt-center font-bold text-blue-900", orderable: false, render: function(d, t) {
+                  if (t === 'sort' || t === 'type') { let p = String(d).split('/'); return (parseInt(p[0]) || 0) * 1000 + (parseInt(p[1]) || 0); } return d;
+             }}, 
+             { title: "เลขห้อง", className: "dt-center", orderable: false }, 
+             { title: "ครั้งที่ตรวจ", className: "dt-center", orderable: false }, 
+             { title: "คะแนนเฉลี่ย", className: "dt-center", orderable: false } 
+          ],
+          responsive: false, scrollX: true, pageLength: 20, ordering: false, language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/th.json' }
+       });
+       
+       if (typeof renderAssessorSummary === 'function') renderAssessorSummary();
+       return;
+    }
+
+    // ==========================================================
+    // 📊 ส่วนของตารางข้อมูลประวัติการประเมิน
+    // ==========================================================
+    let isMyTab = cDashTab === 'my';
+
+    if(!isDateMode && weekF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.week).trim() === String(weekF).trim());
+    if(lvlF !== 'ทั้งหมด') filtered = filtered.filter(r => normLvl(r.level) === normLvl(lvlF));
+    if(roomF !== 'ทั้งหมด') filtered = filtered.filter(r => normRm(r.room) === normRm(roomF));
+    if(assF && !isMyTab) filtered = filtered.filter(r => String(r.assessor || r.assessorName || "").toLowerCase().includes(assF));
+    
+    if(isDateMode) {
+        if(dashStartStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) >= dashStartStr);
+        if(dashEndStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) <= dashEndStr);
+    }
+
+    if ($.fn.DataTable.isDataTable('#eval-dataTable')) { 
+        try { $('#eval-dataTable').DataTable().destroy(false); } catch (e) { }
+    }
+    $('#table-eval-container').empty().html('<table id="eval-dataTable" class="display responsive nowrap w-full" style="width:100%"></table>');
+
+    let isBase300 = typeof sysData !== 'undefined' && sysData.baseScore === 300;
+
+    let cols = [
+        { title: "วันที่", data: "date", className: "dt-center", defaultContent: "", render: function(d, t) { return (t === 'display' || t === 'filter') && typeof getShortThaiDate === 'function' ? getShortThaiDate(d) : d; }}, 
+        { title: "สัปดาห์", data: "week", className: "dt-center text-slate-500", defaultContent: "" }, 
+        { title: "ห้อง", data: null, defaultContent: "-", className: "dt-center font-bold text-blue-900", render: function(d, t, r) {
+             if (t === 'sort' || t === 'type') return (parseInt(r.level) || 0) * 1000 + (parseInt(r.room) || 0);
+             return r.level + '/' + r.room;
+        }}, 
+        { title: "ส.1", data: "sec1", className: "dt-center text-slate-500", defaultContent: "0" }, 
+        { title: "ส.2", data: "sec2", className: "dt-center text-slate-500", defaultContent: "0" }
+    ];
+
+    if (isBase300) cols.push({ title: "ส.3", data: "sec3", className: "dt-center text-slate-500", defaultContent: "0" });
+    
+    cols.push({ title: "รวม", data: null, defaultContent: "0", className: "dt-center font-black text-slate-800 text-sm", render: function(d, t, r) { return typeof getCalcScore === 'function' ? getCalcScore(r) : (r.totalScore||0); } });
+    if (!isMyTab) cols.push({ title: "ผู้ตรวจ", data: "assessor", className: "dt-center text-xs", defaultContent: "", render: function(d, t, r) { return d || r.assessorName || ""; } });
+
+    cols.push({ title: "รายละเอียด", data: null, defaultContent: "", className: "dt-center", orderable: false, render: function(d, t, r) {
+        let actionHtml = '<div class="grid grid-cols-3 gap-1 w-[100px] mx-auto">';
+        
+        if (r.photo && String(r.photo).trim() !== "") {
+           let links = String(r.photo).split('|').filter(Boolean);
+           let hasVisibleIcon = false;
+           links.forEach((link, i) => {
+               let titleN = 'รูปที่ ' + (i+1) + ' - ม.' + r.level + '/' + r.room;
+               let descN = '(รูปที่ ' + (i+1) + ' จาก ' + links.length + ' รูป) ปัดซ้าย-ขวา หรือ คลิก < > เพื่อดูรูปถัดไป';
+               if(link.startsWith('http')) {
+                   if (!hasVisibleIcon) {
+                       actionHtml += '<a href="' + link + '" data-type="image" class="glightbox text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded flex justify-center items-center transition" data-gallery="gallery-table-' + r.id + '" data-title="' + titleN + '" data-description="' + descN + '"><i data-lucide="image" class="w-4 h-4"></i></a>';
+                       hasVisibleIcon = true;
+                   } else {
+                       actionHtml += '<a href="' + link + '" data-type="image" class="glightbox hidden" data-gallery="gallery-table-' + r.id + '" data-title="' + titleN + '" data-description="' + descN + '"></a>';
+                   }
+               }
+           });
+           if (!hasVisibleIcon) actionHtml += '<div></div>';
+        } else {
+           actionHtml += '<div></div>'; 
+        }
+        
+        if (r.feedback) { actionHtml += '<button onclick="showFeedback(' + r.id + ')" class="text-amber-500 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 p-1.5 rounded flex justify-center items-center transition" title="ดูข้อเสนอแนะ"><i data-lucide="message-square" class="w-4 h-4"></i></button>'; } 
+        else { actionHtml += '<div></div>'; }
+        
+        actionHtml += '<button onclick="showEvalDetails(' + r.id + ')" class="text-slate-500 hover:text-blue-700 bg-slate-100 hover:bg-slate-200 p-1.5 rounded flex justify-center items-center transition" title="ดูรายละเอียดคะแนน"><i data-lucide="file-text" class="w-4 h-4"></i></button></div>';
+        return actionHtml;
+    }});
+
+    if (!isMyTab) cols.push({ title: "จัดการ", data: null, defaultContent: "-", className: "dt-center", orderable: false, render: function(d, t, r) {
+        if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'Superadmin')) {
+             return '<button onclick="deleteEval(' + r.id + ')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded transition mx-auto" title="ลบข้อมูล"><i data-lucide="trash-2" class="w-4 h-4"></i></button>';
+        }
+        return '-';
+    }});
+
+    dtEval = $('#eval-dataTable').DataTable({
+        data: filtered, deferRender: true, columns: cols, responsive: false, scrollX: true, pageLength: 10, order: [[0, 'desc']], language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/th.json' },
+        drawCallback: function() { 
+            if(typeof lucide !== 'undefined') lucide.createIcons(); 
+            if(typeof GLightbox !== 'undefined') GLightbox({ selector: '.glightbox' });
+        }
+    });
+
+    if (typeof renderAssessorSummary === 'function') renderAssessorSummary();
+}
+
+  function showFeedback(id) {
+     const r = allRecords.find(x => x.id === id);
+     if (r && r.feedback) Swal.fire({ title: 'ข้อเสนอแนะ', text: r.feedback, icon: 'info', confirmButtonColor: '#1e3a8a' });
+  }
+
+  function showEvalDetails(id) {
+     const r = allRecords.find(x => x.id === id);
+     if(!r) return;
+     
+     // 1. สร้างตารางคะแนนส่วน 1
+     let s1Html = '<table class="w-full text-center text-xs border"><tr class="bg-blue-50">';
+     for(let i=0; i<9; i++) s1Html += '<th class="border p-1 cursor-pointer hover:bg-blue-200" onclick="Swal.fire(\'รายละเอียดข้อที่ ' + (i+1) + '\', \'' + sec1Labels[i] + '\', \'info\')">' + (i+1) + '</th>';
+     s1Html += '</tr><tr>';
+     r.s1.forEach(s => { 
+         let cClass = s == 5 ? 'text-green-600' : (s < 3 ? 'text-red-500' : '');
+         s1Html += '<td class="border p-1 font-bold ' + cClass + '">' + s + '</td>'; 
+     });
+     s1Html += '</tr></table>';
+
+     // 2. สร้างตารางคะแนนส่วน 2
+     let s2Html = '<table class="w-full text-center text-xs border mt-1"><tr class="bg-blue-50"><th class="border p-1 cursor-pointer hover:bg-blue-200" onclick="Swal.fire(\'รายละเอียด\', \'' + sec2Labels[0] + '\', \'info\')">แต่งกาย</th><th class="border p-1 cursor-pointer hover:bg-blue-200" onclick="Swal.fire(\'รายละเอียด\', \'' + sec2Labels[1] + '\', \'info\')">ความเรียบร้อย</th></tr><tr>';
+     r.s2.forEach(s => { 
+         let cClass = s == 5 ? 'text-green-600' : (s < 3 ? 'text-red-500' : '');
+         s2Html += '<td class="border p-1 font-bold ' + cClass + '">' + s + '</td>'; 
+     });
+     s2Html += '</tr></table>';
+
+     // 3. ข้อมูลอื่นๆ
+     let rd = new Date(r.date); let displayDate = ("0"+rd.getDate()).slice(-2) + "/" + ("0"+(rd.getMonth()+1)).slice(-2) + "/" + (rd.getFullYear()+543);
+     let sec3Html = sysData.baseScore===300 ? '<div class="bg-slate-100 p-2 rounded col-span-2">ส่วน 3: ' + r.sec3 + '</div>' : '';
+     let cleanFb = r.feedback ? String(r.feedback).replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+     let fbHtml = r.feedback ? '<div class="bg-amber-50 p-2 border border-amber-200 rounded text-xs whitespace-pre-wrap"><span class="font-bold text-amber-800">ข้อเสนอแนะ: </span><br>' + cleanFb + '</div>' : '<div class="text-xs text-slate-400 italic">ไม่มีข้อเสนอแนะ</div>';
+     
+     // 4. สร้างปุ่มรูปภาพแบบ GLightbox กลับมาให้เหมือนเดิม
+     let photoHtml = '';
+     if (r.photo && String(r.photo).trim() !== "") {
+         let links = String(r.photo).split('|').filter(Boolean);
+         if (links.length > 0) {
+             photoHtml = '<div class="mt-3 mb-4 text-center border-b pb-4">';
+             
+             for (let i = 0; i < links.length; i++) {
+                 let titleN = 'รูปที่ ' + (i+1) + ' - ม.' + r.level + '/' + r.room;
+                 let descN = '(รูปที่ ' + (i+1) + ' จาก ' + links.length + ' รูป) แตะปัดซ้าย-ขวาเพื่อดูรูปถัดไป';
+                 
+                 if (i === 0) {
+                     photoHtml += '<a href="' + links[i] + '" data-type="image" class="glightbox inline-block bg-blue-600 text-white px-6 py-2 rounded-full font-bold text-sm shadow-md hover:bg-blue-700 transition mx-1" data-gallery="gallery-modal-' + r.id + '" data-title="' + titleN + '" data-description="' + descN + '">';
+                     photoHtml += '<i data-lucide="image" class="w-4 h-4 inline mr-1"></i> ดูรูปภาพหลักฐาน (' + links.length + ' รูป)';
+                     photoHtml += '</a>';
+                 } else {
+                     photoHtml += '<a href="' + links[i] + '" data-type="image" class="glightbox hidden" data-gallery="gallery-modal-' + r.id + '" data-title="' + titleN + '" data-description="' + descN + '"></a>';
+                 }
+             }
+             
+             if (links.length > 1) {
+                 photoHtml += '<p class="text-[10px] text-slate-400 mt-2 italic">ปัดซ้าย-ขวาเพื่อดูรูปถัดไป</p>';
+             }
+             photoHtml += '</div>';
+         }
+     }
+
+     // 5. นำ HTML ทั้งหมดมารวมกัน
+     let html = 
+         photoHtml + 
+         '<div class="bg-slate-50 p-3 rounded text-center mb-2"><h4 class="font-bold text-blue-900 text-lg">ม.' + r.level + '/' + r.room + '</h4><p class="text-xs text-slate-500">ประเมินเมื่อ: ' + displayDate + ' | สัปดาห์: ' + r.week + '</p></div>' +
+         '<div class="grid grid-cols-2 gap-2 text-center text-xs font-bold text-slate-700 mb-2"><div class="bg-slate-100 p-2 rounded">ส่วน 1: ' + r.sec1 + '</div><div class="bg-slate-100 p-2 rounded">ส่วน 2: ' + r.sec2 + '</div>' + sec3Html + '</div>' +
+         '<div class="mb-2"><span class="text-xs font-bold text-slate-600">คะแนนส่วน 1 (คลิกที่เลขข้อเพื่อดูคำอธิบาย)</span>' + s1Html + '</div>' +
+         '<div class="mb-3"><span class="text-xs font-bold text-slate-600">คะแนนส่วน 2 (คลิกเพื่อดูคำอธิบาย)</span>' + s2Html + '</div>' + 
+         fbHtml;
+
+     // แสดงข้อมูลบน Popup
+     document.getElementById('md-content').innerHTML = html;
+     document.getElementById('modal-details').classList.remove('hidden');
+     
+     lucide.createIcons();
+
+     // รีเซ็ต GLightbox สำหรับรูปใน Modal
+     if(typeof GLightbox !== 'undefined') {
+         GLightbox({ selector: '.glightbox' });
+     }
+  }
+
+  function deleteEval(id) {
+    Swal.fire({
+      title: 'ยืนยันการลบ?', text: "หากลบแล้วจะไม่สามารถนำข้อมูลกลับมาได้", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'ใช่, ลบเลย!', cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        apiCall("deleteEvaluation", { id: id }).then(res => {
+    if(res.success) { 
+        loadDashboardData(); 
+        Swal.fire('ลบสำเร็จ!', 'ข้อมูลถูกลบเรียบร้อยแล้ว.', 'success'); 
+    } else { 
+        Swal.fire('เกิดข้อผิดพลาด', res.message, 'error'); 
+    }
+});
+      }
+    });
+  }
+
+  function openUserModal(mode, idx=null) {
+    userModalMode = mode;
+    document.getElementById('modal-user-title').innerText = mode==='add' ? "เพิ่มผู้ใช้" : "แก้ไขผู้ใช้";
+    document.getElementById('mu-user').disabled = mode==='edit';
+    
+    const roleSelect = document.getElementById('mu-role');
+    roleSelect.innerHTML = '<option value="กรรมการ">กรรมการ</option><option value="admin">admin</option>';
+    if (currentUser && currentUser.role === 'Superadmin') { roleSelect.innerHTML += '<option value="Superadmin">Superadmin</option>'; }
+
+    if(mode === 'edit') {
+      let u = allUsers[idx];
+      document.getElementById('mu-user').value = u.username;
+      document.getElementById('mu-pass').value = u.password;
+      document.getElementById('mu-name').value = u.name;
+      roleSelect.value = u.role;
+      document.getElementById('mu-level').value = u.levelClass || '-';
+      document.getElementById('mu-status').value = u.status;
+    } else {
+      ['mu-user','mu-pass','mu-name'].forEach(id => document.getElementById(id).value = '');
+      roleSelect.value = 'กรรมการ'; 
+      document.getElementById('mu-status').value = 'active';
+      document.getElementById('mu-level').value = (currentUser && currentUser.role==='admin') ? currentUser.levelClass : '-';
+    }
+    toggleLevelInput(); document.getElementById('modal-user').classList.remove('hidden');
+  }
+
+  function toggleLevelInput() {
+    const role = document.getElementById('mu-role').value;
+    const levelContainer = document.getElementById('mu-level').parentElement; 
+    const roleContainer = document.getElementById('role-container');
+
+    if (role === 'Superadmin') {
+        // levelContainer.classList.add('hidden'); roleContainer.classList.add('col-span-2'); roleContainer.classList.remove('col-span-1');
+        // document.getElementById('mu-level').value = '-';
+    } else {
+        levelContainer.classList.remove('hidden'); roleContainer.classList.remove('col-span-2'); roleContainer.classList.add('col-span-1');
+        // if (currentUser && currentUser.role !== 'Superadmin') { document.getElementById('mu-level').value = currentUser.levelClass; } 
+        // else if (document.getElementById('mu-level').value === '-') { document.getElementById('mu-level').value = '1'; }
+    }
+  }
+
+  function saveUserModel() {
+    const u = {
+      username: document.getElementById('mu-user').value, password: document.getElementById('mu-pass').value,
+      name: document.getElementById('mu-name').value, role: document.getElementById('mu-role').value,
+      levelClass: document.getElementById('mu-level').value, status: document.getElementById('mu-status').value
+    };
+    if(!u.username || !u.password || !u.name) { Swal.fire('แจ้งเตือน', 'กรุณากรอกข้อมูลให้ครบถ้วน', 'warning'); return; }
+  apiCall("saveUser", { u: u, mode: userModalMode }).then(res => {
+    if(res.success) { 
+        document.getElementById('modal-user').classList.add('hidden'); 
+        loadUsers(); 
+        Swal.fire('สำเร็จ', 'บันทึกข้อมูลผู้ใช้เรียบร้อย', 'success'); 
+    } else { 
+        Swal.fire('ผิดพลาด', res.message, 'error'); 
+    }
+});
+  }
+
+  function delUser(idx) {
+    let username = allUsers[idx].username;
+    Swal.fire({
+      title: 'ยืนยันลบผู้ใช้งาน?', text: "ข้อมูลผู้ใช้นี้จะถูกย้ายไป Backup", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'ใช่, ลบเลย!', cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        apiCall("deleteUser", { username: username }).then(res => { 
+    if(res.success) { 
+        loadUsers(); 
+        Swal.fire('ลบสำเร็จ!', 'ผู้ใช้งานถูกลบเรียบร้อย', 'success'); 
+    } else { 
+        Swal.fire('ผิดพลาด', res.message, 'error'); 
+    }
+});
+      }
+    });
+  }
+
+  function saveSettings() {
+    const score = document.getElementById('set-base-score').value;
+    const week = document.getElementById('set-week').value;
+    const btn = document.getElementById('btn-save-settings');
+    btn.innerText = 'กำลังบันทึก...'; btn.disabled = true;
+
+    apiCall("updateSettings", { score: score, weekStr: week }).then(res => {
+      btn.innerText = 'บันทึกการตั้งค่า'; btn.disabled = false;
+      if(res.success) { 
+         sysData.baseScore=Number(score); sysData.activeWeek=week; 
+         let activeWeekObj = sysData.weekList.find(w => w.name === sysData.activeWeek);
+         let activeWeekDisplay = sysData.activeWeek;
+         if(activeWeekObj && activeWeekObj.start) { activeWeekDisplay += ' <span class="block sm:inline text-[11px] sm:text-sm text-amber-700 sm:text-amber-900 mt-0.5 sm:mt-0">(' + getShortThaiDate(activeWeekObj.start) + ' - ' + getShortThaiDate(activeWeekObj.end) + ')</span>'; }
+         document.getElementById('display-active-week').innerHTML = activeWeekDisplay;
+         document.getElementById('display-base-score').innerHTML = '<i data-lucide="check-square" class="w-3 h-3"></i> ฐาน ' + sysData.baseScore + ' คะแนน';
+         calcTotal(); lucide.createIcons(); Swal.fire('สำเร็จ', 'บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success'); 
+      }
+    });
+  }
+
+  function uploadSec3Excel() {
+    const file = document.getElementById('excel-upload').files[0];
+    if(!file) { Swal.fire('แจ้งเตือน', 'กรุณาเลือกไฟล์ Excel ก่อนกดอัปโหลด', 'warning'); return; }
+    Swal.fire({ title: 'กำลังอัปโหลด...', text: 'ระบบกำลังนำเข้าคะแนนส่วนที่ 3 กรุณารอสักครู่', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+      const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+      let payload = json.map(row => { let keys = Object.keys(row); return { level: row[keys[0]], room: row[keys[1]], score: row[keys[2]] }; });
+      apiCall("uploadSec3FromExcel", { jsonData: payload }).then(res => {
+    if(res.success) { 
+        Swal.fire('อัปโหลดสำเร็จ!', 'อัปเดตไปทั้งหมด ' + res.count + ' รายการ', 'success'); 
+        loadDashboardData(); 
+    } else { 
+        Swal.fire('เกิดข้อผิดพลาด', res.message, 'error'); 
+    }
+});
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportExcel() {
+    let summary = [["ระดับชั้น", "ห้อง", "คะแนนเฉลี่ย", "ครั้งที่ประเมิน"]];
+    let raw = [["Date", "Week", "Level", "Room", "Sec1_Score", "Sec2_Score", "Sec3_Score", "Total_Score", "Feedback", "S1_1", "S1_2", "S1_3", "S1_4", "S1_5", "S1_6", "S1_7", "S1_8", "S1_9", "S2_1", "S2_2", "Photo", "Assessor"]];
+    
+    const weekF = document.getElementById('filter-dash-week').value;
+    const lvlF = document.getElementById('filter-dash-level').value;
+    const roomF = document.getElementById('filter-dash-room').value;
+    const assF = document.getElementById('filter-dash-assessor').value.toLowerCase();
+    
+    const timeMode = document.querySelector('input[name="timeFilterMode"]:checked');
+    const isDateMode = timeMode && timeMode.value === 'date';
+
+    const dashStartStr = (isDateMode && fpDashStart && fpDashStart.selectedDates[0]) ? fpDashStart.formatDate(fpDashStart.selectedDates[0], "Y-m-d") : "";
+    const dashEndStr = (isDateMode && fpDashEnd && fpDashEnd.selectedDates[0]) ? fpDashEnd.formatDate(fpDashEnd.selectedDates[0], "Y-m-d") : "";
+
+    let filtered = getScopedRecords();
+
+    if(!isDateMode && weekF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.week).trim() === String(weekF).trim());
+    if(lvlF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.level).trim() === String(lvlF).trim());
+    if(roomF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.room).trim() === String(roomF).trim());
+    if(assF) filtered = filtered.filter(r => String(r.assessor).toLowerCase().includes(assF.toLowerCase()));
+    
+    if(isDateMode) {
+        if(dashStartStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) >= dashStartStr);
+        if(dashEndStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) <= dashEndStr);
+    }
+
+    let stats = {};
+    filtered.forEach(r => {
+      let key = r.level + '-' + r.room;
+      if(!stats[key]) stats[key] = { level: r.level, room: r.room, sum: 0, count: 0 };
+      stats[key].sum += getCalcScore(r); stats[key].count++;
+      
+      let rd = new Date(r.date); let strD = ("0"+rd.getDate()).slice(-2) + "/" + ("0"+(rd.getMonth()+1)).slice(-2) + "/" + (rd.getFullYear()+543);
+      let s1Arr = r.s1 && r.s1.length === 9 ? r.s1 : Array(9).fill(0);
+      let s2Arr = r.s2 && r.s2.length === 2 ? r.s2 : Array(2).fill(0);
+      
+      raw.push([ strD, r.week, r.level, r.room, r.sec1, r.sec2, r.sec3, getCalcScore(r), r.feedback, ...s1Arr, ...s2Arr, r.photo, r.assessor ]);
+    });
+    
+    Object.values(stats).forEach(s => summary.push([s.level, s.room, Math.round(s.sum/s.count), s.count]));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "สรุปผล"); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(raw), "ข้อมูลดิบ"); XLSX.writeFile(wb, "Report_Export.xlsx");
+  }
+
+  function exportPDF() {
+    Swal.fire({ title: 'กำลังสร้างไฟล์ PDF', text: 'กระบวนการนี้อาจใช้เวลาสักครู่ กรุณารอ...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+    const container = document.getElementById('pdf-content');
+    let html = '<table border="1" width="100%" style="border-collapse: collapse; text-align:center; font-size:12px; margin-bottom:20px;"><tr style="background:#16a34a; color:white;"><th style="padding:4px">ชั้น</th><th style="padding:4px">ห้อง</th><th style="padding:4px">คะแนนเฉลี่ย</th></tr>';
+    
+    const weekF = document.getElementById('filter-dash-week').value;
+    const lvlF = document.getElementById('filter-dash-level').value;
+    const roomF = document.getElementById('filter-dash-room').value;
+    const assF = document.getElementById('filter-dash-assessor').value.toLowerCase();
+    
+    const timeMode = document.querySelector('input[name="timeFilterMode"]:checked');
+    const isDateMode = timeMode && timeMode.value === 'date';
+
+    const dashStartStr = (isDateMode && fpDashStart && fpDashStart.selectedDates[0]) ? fpDashStart.formatDate(fpDashStart.selectedDates[0], "Y-m-d") : "";
+    const dashEndStr = (isDateMode && fpDashEnd && fpDashEnd.selectedDates[0]) ? fpDashEnd.formatDate(fpDashEnd.selectedDates[0], "Y-m-d") : "";
+
+    let filtered = getScopedRecords();
+
+    if(!isDateMode && weekF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.week).trim() === String(weekF).trim());
+    if(lvlF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.level).trim() === String(lvlF).trim());
+    if(roomF !== 'ทั้งหมด') filtered = filtered.filter(r => String(r.room).trim() === String(roomF).trim());
+    if(assF) filtered = filtered.filter(r => String(r.assessor).toLowerCase().includes(assF.toLowerCase()));
+    
+    if(isDateMode) {
+        if(dashStartStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) >= dashStartStr);
+        if(dashEndStr) filtered = filtered.filter(r => String(r.date).substring(0, 10) <= dashEndStr);
+    }
+
+    let stats = {};
+    filtered.forEach(r => {
+      let key = r.level + '-' + r.room;
+      if(!stats[key]) stats[key] = { level: r.level, room: r.room, sum: 0, count: 0 };
+      stats[key].sum += getCalcScore(r); stats[key].count++;
+    });
+    Object.values(stats).forEach(s => html += '<tr><td style="padding:4px">ม.' + s.level + '</td><td style="padding:4px">' + s.room + '</td><td style="padding:4px">' + Math.round(s.sum/s.count) + '</td></tr>');
+    html += '</table><div class="html2pdf__page-break"></div><table border="1" width="100%" style="border-collapse: collapse; text-align:center; font-size:10px;"><tr style="background:#16a34a; color:white;"><th style="padding:4px">Date</th><th style="padding:4px">ชั้น/ห้อง</th><th style="padding:4px">S1</th><th style="padding:4px">S2</th><th style="padding:4px">S3</th><th style="padding:4px">รวม</th><th style="padding:4px">ผู้ประเมิน</th></tr>';
+    filtered.forEach(r => {
+      let rd = new Date(r.date); let dStr = ("0"+rd.getDate()).slice(-2) + "/" + ("0"+(rd.getMonth()+1)).slice(-2) + "/" + (rd.getFullYear()+543);
+      html += '<tr><td style="padding:4px">' + dStr + '</td><td style="padding:4px">ม.' + r.level + '/' + r.room + '</td><td style="padding:4px">' + r.sec1 + '</td><td style="padding:4px">' + r.sec2 + '</td><td style="padding:4px">' + r.sec3 + '</td><td style="padding:4px font-weight:bold">' + getCalcScore(r) + '</td><td style="padding:4px">' + r.assessor + '</td></tr>';
+    });
+    html += '</table>'; container.innerHTML = html; const el = document.getElementById('pdf-container'); el.classList.remove('hidden');
+    
+    html2pdf().set({ margin: 0.5, filename: 'Report.pdf', jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' } }).from(el).save().then(() => { 
+        el.classList.add('hidden'); Swal.fire('เสร็จสิ้น!', 'ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว', 'success');
+    });
+  }
+
+  function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('login-pass');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passwordInput.type === 'password') { passwordInput.type = 'text'; eyeIcon.setAttribute('data-lucide', 'eye-off'); } 
+      else { passwordInput.type = 'password'; eyeIcon.setAttribute('data-lucide', 'eye'); }
+      lucide.createIcons();
+  }
+
+  // ==========================================
+  // ส่วนของระบบคู่มือการใช้งาน (Manual Interactive)
+  // ==========================================
+  function switchManualTab(tabId) {
+      document.querySelectorAll('.mtab-btn').forEach(btn => {
+          btn.classList.remove('bg-blue-900', 'text-white', 'shadow-lg');
+          btn.classList.add('bg-white', 'text-slate-600', 'shadow');
+      });
+      const activeBtn = document.getElementById('mtab-' + tabId);
+      if(activeBtn) {
+          activeBtn.classList.remove('bg-white', 'text-slate-600', 'shadow');
+          activeBtn.classList.add('bg-blue-900', 'text-white', 'shadow-lg');
+      }
+
+      document.querySelectorAll('.mtab-content').forEach(content => {
+          content.classList.add('hidden');
+          content.classList.remove('fade-in-up');
+      });
+      
+      const activeContent = document.getElementById('mcontent-' + tabId);
+      if(activeContent) {
+          activeContent.classList.remove('hidden');
+          void activeContent.offsetWidth; 
+          activeContent.classList.add('fade-in-up');
+      }
+  }
+
+  function openManualModal(modalId) {
+      const modal = document.getElementById(modalId);
+      const card = document.getElementById(modalId + '-card');
+      if(modal && card) {
+          modal.classList.remove('hidden');
+          setTimeout(() => { card.classList.remove('scale-95'); card.classList.add('scale-100'); }, 10);
+      }
+  }
+
+  function closeManualModal(modalId) {
+      const modal = document.getElementById(modalId);
+      const card = document.getElementById(modalId + '-card');
+      if(modal && card) {
+          card.classList.remove('scale-100');
+          card.classList.add('scale-95');
+          setTimeout(() => { modal.classList.add('hidden'); }, 200);
+      }
+  }
+
+  function simScore(score) {
+      const btns = document.querySelectorAll('.mock-score-btn');
+      const badge = document.getElementById('mock-badge');
+      
+      btns.forEach((btn, index) => {
+          if(index === score) {
+              btn.className = "mock-score-btn flex-1 py-2 text-sm rounded border border-slate-200 bg-blue-900 text-white font-bold transition-all transform scale-110 shadow-md";
+          } else {
+              btn.className = "mock-score-btn flex-1 py-2 text-sm rounded border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 transition-all transform scale-100 shadow-none";
+          }
+      });
+
+      if(badge) {
+          badge.innerText = score;
+          if(score >= 4) badge.className = "text-sm font-bold text-green-600";
+          else if(score >= 2) badge.className = "text-sm font-bold text-amber-500";
+          else badge.className = "text-sm font-bold text-red-500";
+      }
+  }
+
+
+            /**
+           * ฟังก์ชันสำหรับประมวลผลและแสดงตารางสรุปงานกรรมการ
+           * แนะนำให้เรียกใช้ฟังก์ชันนี้ภายในฟังก์ชัน renderPrivateDashboard() หรือ loadDashboardData()
+           */
+function renderAssessorSummary() {
+    let cDashTab = typeof currentDashTab !== 'undefined' ? currentDashTab : 'admin';
+
+    // เงื่อนไขการซ่อน
+    if (!currentUser || currentUser.role === 'กรรมการ' || cDashTab !== 'admin') {
+        const container = document.getElementById('assessor-summary-container');
+        if (container) container.classList.add('hidden');
+        return;
+    }
+    
+    const container = document.getElementById('assessor-summary-container');
+    if (container) container.classList.remove('hidden');
+
+    const lvlFilter = document.getElementById('as-filter-level');
+    if (currentUser.role === 'Superadmin') {
+        lvlFilter.classList.remove('hidden');
+    } else {
+        lvlFilter.classList.add('hidden');
+    }
+
+    let stats = {};
+    let activeWeeksSet = new Set();
+    
+    // Helper สำหรับแปลงรูปแบบชื่อห้องให้เป็นมาตรฐานเดียวกัน
+    const normLvl = (val) => {
+        let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+        let m = s.match(/\d+/);
+        return m ? m[0].replace(/^0+/, '') || "0" : s;
+    };
+    const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+
+    let roomsInLevelCount = {};
+    if (typeof sysData !== 'undefined' && sysData.roomData) {
+        sysData.roomData.forEach(rm => {
+            let lvl = normLvl(rm.level);
+            roomsInLevelCount[lvl] = (roomsInLevelCount[lvl] || 0) + 1;
+        });
+    }
+
+    // 1. ประมวลผลข้อมูลและสกัดตัวเลขสัปดาห์
+    allRecords.forEach(r => {
+        let assessorName = String(r.assessor || r.assessorName || "").trim();
+        if (!assessorName) return;
+
+        let userObj = allUsers.find(u => u.name.trim() === assessorName);
+        let assignedLevel = userObj ? normLvl(userObj.levelClass) : "-";
+
+        if (currentUser.role === 'admin' && normLvl(currentUser.levelClass) !== assignedLevel) {
+            return; 
+        }
+
+        let rawWeek = String(r.week || "");
+        let shortNum = rawWeek.replace(/[^0-9]/g, '').trim(); 
+        if (shortNum === "") shortNum = rawWeek;
+        
+        activeWeeksSet.add(shortNum);
+
+        if (!stats[assessorName]) {
+            stats[assessorName] = { 
+                assessor: assessorName, 
+                level: userObj ? String(userObj.levelClass).trim() : "-", 
+                total: 0, 
+                weeks: {},
+                uniqueRooms: {} // เพิ่มตัวแปรเก็บรายชื่อห้องเพื่อเช็คการประเมินซ้ำ
+            };
+        }
+
+        // เก็บประวัติห้องที่ไม่ซ้ำของสัปดาห์นั้น
+        if (!stats[assessorName].uniqueRooms[shortNum]) {
+            stats[assessorName].uniqueRooms[shortNum] = new Set();
+        }
+        let roomKey = normLvl(r.level) + '/' + normRm(r.room);
+        stats[assessorName].uniqueRooms[shortNum].add(roomKey);
+
+        stats[assessorName].weeks[shortNum] = (stats[assessorName].weeks[shortNum] || 0) + 1;
+        stats[assessorName].total++;
+    });
+
+    let dataArray = Object.values(stats);
+
+    let activeWeeks = Array.from(activeWeeksSet).sort((a, b) => {
+        let numA = parseInt(a, 10);
+        let numB = parseInt(b, 10);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+        return a.localeCompare(b);
+    });
+
+    let defaultVisibleWeek = activeWeeks.length > 0 ? activeWeeks[activeWeeks.length - 1] : "";
+
+    let cols = [
+        { title: "ชื่อกรรมการ", data: "assessor", className: "font-bold text-blue-900 border-r border-slate-100" },
+        { title: "ชั้น", data: "level", className: "dt-center text-slate-500 border-r border-slate-100", render: function(d) { return d === '-' ? '-' : 'ม.' + d; } }
+    ];
+
+    activeWeeks.forEach(w => {
+        let isVisible = (w === defaultVisibleWeek);
+        cols.push({ 
+            title: w, 
+            data: null, 
+            className: "dt-center border-r border-slate-50 align-middle",
+            visible: isVisible,
+            render: function(data, type, row) {
+                let rawCount = row.weeks[w] || 0;
+                if (rawCount === 0) {
+                    return '<span onclick="showPendingRooms(\'' + row.assessor + '\', \'' + row.level + '\', \'' + w + '\')" class="cursor-pointer text-slate-400 font-bold hover:text-amber-500 transition px-2 py-1" title="คลิกเพื่อดูห้องที่ขาดประเมิน">-</span>';
+                }
+
+                // คำนวณเป้าหมายจาก ZoneSettings ให้ตรงกับหน้าต่างป็อปอัพเป๊ะๆ
+                let isComplete = false;
+                let targetMaxRooms = 0;
+                let pendingCount = 0;
+                let doneCount = 0;
+
+                if (typeof zoneMappingData !== 'undefined' && zoneMappingData.length > 0) {
+                    let mapping = zoneMappingData.find(z => String(z.week).includes(w) && normLvl(z.group) === normLvl(row.level));
+                    
+                    if (mapping && mapping.rooms) {
+                        let targetRooms = mapping.rooms.split(',').map(r => r.trim()).filter(r => r !== "");
+                        targetMaxRooms = targetRooms.length;
+                        
+                        let pendingRooms = [];
+                        targetRooms.forEach(tr => {
+                            let parts = tr.split('/');
+                            let normalizedTr = parts.length === 2 ? normLvl(parts[0]) + '/' + normRm(parts[1]) : tr;
+                            if (!row.uniqueRooms[w] || !row.uniqueRooms[w].has(normalizedTr)) {
+                                pendingRooms.push(tr);
+                            }
+                        });
+                        
+                        pendingCount = pendingRooms.length;
+                        doneCount = targetMaxRooms - pendingCount;
+                        isComplete = (pendingCount === 0);
+                    } else {
+                        // ถ้าไม่เจอผังโซนของสัปดาห์นั้นกลุ่มนั้น ใช้เกณฑ์นับจากจำนวนห้องในระดับชั้น
+                        targetMaxRooms = roomsInLevelCount[normLvl(row.level)] || 999;
+                        doneCount = row.uniqueRooms[w] ? row.uniqueRooms[w].size : 0;
+                        isComplete = (doneCount >= targetMaxRooms);
+                        pendingCount = targetMaxRooms - doneCount;
+                    }
+                } else {
+                    targetMaxRooms = roomsInLevelCount[normLvl(row.level)] || 999;
+                    doneCount = row.uniqueRooms[w] ? row.uniqueRooms[w].size : 0;
+                    isComplete = (doneCount >= targetMaxRooms);
+                    pendingCount = targetMaxRooms - doneCount;
+                }
+
+                // โชว์ตัวเลข "จำนวนห้องที่สำเร็จจริง (ไม่นับเบิ้ล)" เพื่อให้เข้าใจง่ายว่าถึงเป้าหรือยัง
+                let displayCount = doneCount > 0 ? doneCount : rawCount;
+
+                // ตรวจครบเป้าหมาย 100%
+                if (isComplete) {
+                    return '<span onclick="showPendingRooms(\'' + row.assessor + '\', \'' + row.level + '\', \'' + w + '\')" class="cursor-pointer text-emerald-600 font-black text-sm bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 hover:bg-emerald-100 transition" title="ประเมินครบถ้วนแล้ว (' + doneCount + '/' + targetMaxRooms + ' ห้อง)">' + displayCount + '</span>';
+                }
+
+                // ยังตรวจไม่ครบตามเป้าใน ZoneSettings
+                return '<span onclick="showPendingRooms(\'' + row.assessor + '\', \'' + row.level + '\', \'' + w + '\')" class="cursor-pointer text-amber-500 font-black text-sm bg-amber-50 px-2 py-0.5 rounded border border-amber-300 hover:bg-amber-100 hover:shadow-sm transition" title="ยังขาดอีก ' + pendingCount + ' ห้อง">' + displayCount + '</span>';
+            }
+        });
+    });
+
+    cols.push({ 
+        title: "รวม", 
+        data: "total", 
+        className: "dt-center font-black text-slate-700 bg-slate-50 border-l border-slate-100" 
+    });
+
+    if (dtAssessorSummary) {
+        try { dtAssessorSummary.destroy(true); } catch(e) {}
+        dtAssessorSummary = null;
+    } else if ($.fn.DataTable.isDataTable('#assessor-summary-table')) {
+        try { $('#assessor-summary-table').DataTable().destroy(true); } catch(e) {}
+    }
+    
+    $('#assessor-table-wrapper').html('<table id="assessor-summary-table" class="nowrap w-full text-sm text-left" style="width:100%"></table>');
+
+    dtAssessorSummary = $('#assessor-summary-table').DataTable({
+        data: dataArray,
+        columns: cols,
+        responsive: false, 
+        scrollX: true,
+        autoWidth: false, 
+        pageLength: 10,
+        order: [[cols.length - 1, 'desc']],
+        language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/th.json' }
+    });
+
+    let cbHtml = '<span class="text-xs font-bold text-slate-600 flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3 text-blue-500"></i> แสดงสัปดาห์:</span>';
+    if (activeWeeks.length === 0) {
+        cbHtml += '<span class="text-xs text-slate-400 italic">ยังไม่มีข้อมูล</span>';
+    } else {
+        activeWeeks.forEach((w, i) => {
+            let colIdx = i + 2; 
+            let isChecked = (w === defaultVisibleWeek) ? 'checked' : '';
+            let btnBg = isChecked ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-white border-slate-200 text-slate-600';
+            
+            // เปลี่ยน Backticks เป็น Single Quotes เพื่อความปลอดภัยจาก SyntaxError
+            cbHtml += '<label id="lbl-as-week-' + colIdx + '" class="text-xs hover:bg-slate-100 px-2 py-1.5 rounded cursor-pointer transition-colors flex items-center gap-1.5 shadow-sm border ' + btnBg + ' select-none">' +
+                      '<input type="checkbox" ' + isChecked + ' onchange="toggleAssessorCol(' + colIdx + ', this.checked, this.parentElement)" class="accent-blue-600 w-3.5 h-3.5 cursor-pointer"> ' + w +
+                      '</label>';
+        });
+    }
+    document.getElementById('as-week-toggles').innerHTML = cbHtml;
+    
+    if(typeof applyAssessorLevelFilter === 'function') applyAssessorLevelFilter();
+    if(typeof lucide !== 'undefined') lucide.createIcons();
+
+    if (!window.assessorObserver) {
+        window.assessorObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && dtAssessorSummary) {
+                    setTimeout(() => { dtAssessorSummary.columns.adjust(); }, 100);
+                }
+            });
+        });
+        window.assessorObserver.observe(document.getElementById('assessor-summary-container'));
+    }
+}
+
+function applyAssessorLevelFilter() {
+    if (!dtAssessorSummary) return;
+    let val = document.getElementById('as-filter-level').value;
+    
+    if (val === 'all') {
+        dtAssessorSummary.column(1).search('').draw();
+    } else {
+        dtAssessorSummary.column(1).search('^ม\\.' + val + '$', true, false).draw(); 
+    }
+}
+
+function toggleAssessorCol(colIdx, isVisible, labelElement) {
+    if (dtAssessorSummary) {
+        try {
+            // ใช้ false พารามิเตอร์ที่สอง เพื่อไม่ให้รีเฟรชตารางจนพัง และค่อยสั่งวาดใหม่
+            dtAssessorSummary.column(colIdx).visible(isVisible, false);
+            dtAssessorSummary.columns.adjust().draw(false);
+        } catch(e) {
+            console.warn("Toggle column adjust skipped:", e);
+        }
+        
+        if (labelElement) {
+            if (isVisible) {
+                labelElement.className = "text-xs hover:bg-slate-100 px-2 py-1.5 rounded cursor-pointer transition-colors flex items-center gap-1.5 shadow-sm border bg-blue-50 border-blue-300 text-blue-800 select-none";
+            } else {
+                labelElement.className = "text-xs hover:bg-slate-100 px-2 py-1.5 rounded cursor-pointer transition-colors flex items-center gap-1.5 shadow-sm border bg-white border-slate-200 text-slate-600 select-none";
+            }
+        }
+    }
+}
+
+function exportAssessorSummary() {
+    if (!dtAssessorSummary) return;
+    
+    let visibleCols = dtAssessorSummary.columns().visible();
+    let headers = [];
+    
+    dtAssessorSummary.columns().header().each((th, idx) => {
+        if (visibleCols[idx]) {
+            headers.push('"' + th.innerText.trim() + '"');
+        }
+    });
+
+    let csvContent = "\uFEFF" + headers.join(",") + "\n";
+
+    dtAssessorSummary.rows({search:'applied'}).every(function() {
+        let rowData = this.data();
+        let rowArray = [];
+        
+        dtAssessorSummary.columns().every(function(idx) {
+            if (visibleCols[idx]) {
+                let val = "";
+                if (idx === 0) val = rowData.assessor;
+                else if (idx === 1) val = rowData.level === '-' ? '-' : 'ม.' + rowData.level;
+                else if (idx === dtAssessorSummary.columns().count() - 1) val = rowData.total;
+                else {
+                    let weekName = dtAssessorSummary.column(idx).header().innerText.trim();
+                    val = rowData.weeks[weekName] || 0;
+                }
+                rowArray.push('"' + val + '"');
+            }
+        });
+        csvContent += rowArray.join(",") + "\n";
+    });
+
+    let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    let url = URL.createObjectURL(blob);
+    let link = document.createElement("a");
+    link.setAttribute("href", url);
+    
+    let dateStr = new Date().toISOString().split('T')[0];
+    let fileName = currentUser.role === 'admin' 
+        ? `สรุปจำนวนงานกรรมการ_ม.${currentUser.levelClass}_${dateStr}.csv` 
+        : `สรุปจำนวนงานกรรมการ_ทั้งหมด_${dateStr}.csv`;
+        
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// ฟังก์ชันคำนวณหาสัปดาห์จากวันที่ที่เลือก
+function autoAssignWeek(dateStr) {
+    if (!dateStr || !sysData || !sysData.weekList) return;
+    
+    let checkDate = new Date(dateStr);
+    checkDate.setHours(0,0,0,0);
+
+    let foundWeek = sysData.activeWeek; // ค่าเริ่มต้นถ้าหาไม่เจอ
+    
+    for (let w of sysData.weekList) {
+        if (w.start && w.end) {
+            let sDate = new Date(w.start); sDate.setHours(0,0,0,0);
+            let eDate = new Date(w.end); eDate.setHours(23,59,59,999);
+            
+            if (checkDate >= sDate && checkDate <= eDate) {
+                foundWeek = w.name;
+                break; // เจอแล้วหยุดหา
+            }
+        }
+    }
+    
+    // อัปเดตกล่องเลือกสัปดาห์ในหน้าฟอร์ม
+    let weekSelect = document.getElementById('input-week-select');
+    if (weekSelect) weekSelect.value = foundWeek;
+}
+
+
+// ==========================================
+// ฟังก์ชันตรวจสอบและแสดงห้องตกหล่นให้กรรมการ
+// ==========================================
+function renderAssessorChecklist() {
+    // 1. เช็คแท็บปัจจุบันและสิทธิ์ (แสดงเฉพาะหน้า "งานของฉัน" หรือ "กรรมการ")
+    let cDashTab = typeof currentDashTab !== 'undefined' ? currentDashTab : 'admin';
+    let isMyWork = (currentUser && currentUser.role === 'กรรมการ' || cDashTab === 'my');
+
+    // เตรียมกล่องใส่ Checklist ไว้บนตารางประเมิน (สร้างอัตโนมัติถ้ายังไม่มี)
+    let container = document.getElementById('assessor-checklist-container');
+    if (!container) {
+        const tableContainer = document.getElementById('table-eval-container');
+        if (tableContainer) {
+            container = document.createElement('div');
+            container.id = 'assessor-checklist-container';
+            tableContainer.parentNode.insertBefore(container, tableContainer);
+        } else {
+            return;
+        }
+    }
+
+    if (!isMyWork) {
+        container.innerHTML = '';
+        return; // ถ้าไม่ใช่หน้างานของฉัน ให้เคลียร์กล่องทิ้งไป
+    }
+
+    // 2. หาสัปดาห์ที่กำลังเปิดดู (ถ้าตัวกรองเลือก "ทั้งหมด" ให้ใช้สัปดาห์ปัจจุบัน)
+    const weekF = document.getElementById('filter-dash-week') ? document.getElementById('filter-dash-week').value : 'ทั้งหมด';
+    const targetWeek = weekF !== 'ทั้งหมด' ? weekF : (typeof sysData !== 'undefined' ? sysData.activeWeek : '');
+
+    // 3. หา "เป้าหมาย (Target)" จาก zoneMappingData
+    const userGroup = currentUser ? String(currentUser.levelClass).trim() : '';
+    const mapping = zoneMappingData.find(z => String(z.week).trim() === String(targetWeek).trim() && String(z.group).trim() === userGroup);
+
+    if (!mapping) {
+        container.innerHTML = `<div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-slate-500 text-sm text-center mb-4 shadow-sm">
+            ไม่พบข้อมูลตารางเวรโซนรับผิดชอบของคุณใน <b>${targetWeek}</b><br>
+            <span class="text-xs text-slate-400">กรุณาติดต่อ Admin หากข้อมูลผิดพลาด</span>
+        </div>`;
+        return;
+    }
+
+    // แปลงข้อมูลเป้าหมาย (เช่น "1/1, 1/2" -> ["1/1", "1/2"])
+    let targetRooms = mapping.rooms.split(',').map(r => r.trim()).filter(r => r !== "");
+    
+    // 4. หา "สิ่งที่ทำแล้ว (Done)"
+    let myEvaluations = allRecords.filter(r => 
+        String(r.assessorName || r.assessor).trim() === String(currentUser.name).trim() && 
+        String(r.week).trim() === String(targetWeek).trim()
+    );
+    
+    const normLvl = (val) => {
+        let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+        let m = s.match(/\d+/);
+        return m ? m[0].replace(/^0+/, '') || "0" : s;
+    };
+    const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+
+    let evaluatedRooms = [...new Set(myEvaluations.map(r => normLvl(r.level) + '/' + normRm(r.room)))];
+
+    // 5. หา "ห้องตกหล่น (Pending)" 
+    let pendingRooms = [];
+    let displayPendingRooms = []; 
+    
+    targetRooms.forEach(tr => {
+        let parts = tr.split('/');
+        let normalizedTr = parts.length === 2 ? normLvl(parts[0]) + '/' + normRm(parts[1]) : tr;
+        
+        if (!evaluatedRooms.includes(normalizedTr)) {
+            pendingRooms.push(normalizedTr);
+            displayPendingRooms.push(tr); // เก็บชื่อไว้โชว์สวยๆ
+        }
+    });
+    
+    let total = targetRooms.length;
+    let done = total - pendingRooms.length;
+    let progressPercent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    // 6. สร้างหน้าตา Progress Bar และแจ้งเตือน
+    let statusHtml = '';
+    if (pendingRooms.length === 0) {
+        statusHtml = `<div class="mt-3 p-3 bg-emerald-50 rounded-lg border border-emerald-200 flex items-start gap-3 transition-all">
+            <div class="bg-emerald-100 p-1.5 rounded-full mt-0.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i></div>
+            <div>
+                <h4 class="font-bold text-emerald-800 text-sm">ยอดเยี่ยม! ประเมินครบแล้ว</h4>
+                <p class="text-xs text-emerald-600 mt-0.5">ไม่มีห้องตกหล่นในโซนความรับผิดชอบของคุณ</p>
+            </div>
+        </div>`;
+    } else {
+        statusHtml = `<div class="mt-3 p-3 bg-amber-50 rounded-lg border border-amber-200 flex items-start gap-3 transition-all">
+            <div class="bg-amber-100 p-1.5 rounded-full mt-0.5 animate-pulse"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i></div>
+            <div>
+                <h4 class="font-bold text-amber-800 text-sm">พบห้องที่ยังไม่ได้ประเมิน (${pendingRooms.length} ห้อง):</h4>
+                <p class="text-sm font-bold text-amber-600 mt-1 leading-relaxed">${displayPendingRooms.map(r => `ม.${r}`).join(', ')}</p>
+            </div>
+        </div>`;
+    }
+
+    container.innerHTML = `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-blue-900 flex items-center gap-2 text-sm sm:text-base">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-500"></i> เป้าหมายประจำ ${targetWeek}
+                </h3>
+                <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md border border-slate-200">โซนที่: ${mapping.zone || 'ไม่ระบุ'}</span>
+            </div>
+            
+            <div class="mb-1.5 flex justify-between text-xs text-slate-600">
+                <span>ความคืบหน้า</span>
+                <span class="font-bold ${progressPercent === 100 ? 'text-emerald-600' : 'text-blue-600'}">${done} / ${total} ห้อง (${progressPercent}%)</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-2">
+                <div class="bg-blue-500 h-2.5 rounded-full transition-all duration-1000 ${progressPercent === 100 ? 'bg-emerald-500' : ''}" style="width: ${progressPercent}%"></div>
+            </div>
+            
+            ${statusHtml}
+        </div>
+    `;
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+          // ==========================================
+          // ฟังก์ชันโชว์ป็อปอัพห้องตกหล่น สำหรับ Admin/Superadmin
+          // ==========================================
+          function showPendingRooms(assessorName, level, shortWeek) {
+              if (!zoneMappingData || zoneMappingData.length === 0) {
+                  Swal.fire('ไม่พบข้อมูลโซน', 'ระบบยังไม่ได้โหลดข้อมูลโซน หรือในชีต ZoneSettings ยังไม่มีข้อมูล', 'warning');
+                  return;
+              }
+
+              // 1. หาชื่อสัปดาห์เต็ม และ ผังโซนที่เป็นเป้าหมาย
+              let fullWeek = typeof sysData !== 'undefined' && sysData.weekList ? 
+                  sysData.weekList.find(w => w.name.includes(shortWeek))?.name : 'สัปดาห์ที่ ' + shortWeek;
+
+              const mapping = zoneMappingData.find(z => 
+                  z.week.includes(shortWeek) && String(z.group).trim() === String(level).trim()
+              );
+
+              if (!mapping) {
+                  Swal.fire('ไม่พบข้อมูล', `ไม่พบตารางตารางเวรโซนของกลุ่ม ม.${level} ใน ${fullWeek}`, 'info');
+                  return;
+              }
+
+              // ฟังก์ชันจัดการชื่อห้องให้เป็นมาตรฐานเดียวกัน
+              const normLvl = (val) => {
+                  let s = String(val || "").trim().replace(/^ม\.?\s*/, '');
+                  let m = s.match(/\d+/);
+                  return m ? m[0].replace(/^0+/, '') || "0" : s;
+              };
+              const normRm = (val) => String(val || "").trim().replace(/^0+/, '');
+
+              let targetRooms = mapping.rooms.split(',').map(r => r.trim()).filter(r => r !== "");
+
+              // 2. หาสิ่งที่ประเมินไปแล้ว
+              let evaluatedRecords = allRecords.filter(r => 
+                  String(r.assessorName || r.assessor).trim() === String(assessorName).trim() && 
+                  String(r.week).includes(shortWeek)
+              );
+
+              let evaluatedRooms = [...new Set(evaluatedRecords.map(r => normLvl(r.level) + '/' + normRm(r.room)))];
+
+              // 3. หักลบหาห้องที่ตกหล่น
+              let pendingRooms = [];
+              targetRooms.forEach(tr => {
+                  let parts = tr.split('/');
+                  let normalizedTr = parts.length === 2 ? normLvl(parts[0]) + '/' + normRm(parts[1]) : tr;
+                  if (!evaluatedRooms.includes(normalizedTr)) {
+                      pendingRooms.push(tr);
+                  }
+              });
+
+              // 4. แสดงหน้าต่างแจ้งเตือน
+              if (pendingRooms.length === 0) {
+                  Swal.fire({
+                    icon: 'success',
+                    title: 'ยอดเยี่ยม!',
+                    html: `<b>${assessorName}</b> ประเมินครบทุกห้องแล้ว<br>ในความรับผิดชอบโซนที่ ${mapping.zone || '-'}`,
+                    timer: 1500,
+                    timerProgressBar: true,
+                    showConfirmButton: false
+                });
+              } else {
+                  let roomListHtml = pendingRooms.map(r => `<span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-md text-sm font-bold border border-amber-200">ม.${r}</span>`).join(' ');
+                  Swal.fire({
+                      title: '<span class="text-amber-600">ห้องที่ยังไม่ได้ประเมิน</span>',
+                      html: `<div class="text-left text-sm text-slate-700 mt-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                              <p class="mb-1"><b>กรรมการ:</b> ${assessorName}</p>
+                              <p class="mb-4"><b>ความรับผิดชอบ:</b> โซน ${mapping.zone || '-'} (${fullWeek})</p>
+                              <p class="font-bold text-slate-800 mb-2 border-b pb-1">รายการห้องตกหล่น (${pendingRooms.length} ห้อง):</p>
+                              <div class="flex flex-wrap gap-2 mt-3">${roomListHtml}</div>
+                            </div>`,
+                      icon: 'warning',
+                      confirmButtonColor: '#3b82f6',
+                      confirmButtonText: 'ปิดหน้าต่าง'
+                  });
+              }
+          }
+
+      // ==========================================
+      // ฟังก์ชันตัวช่วย: ให้คะแนนเท่ากันทุกช่อง (Quick Fill)
+      // ==========================================
+          function fillAllScores() {
+            // 1. ดึงค่าคะแนนที่เลือกจากกล่อง Select
+            const val = parseInt(document.getElementById('quick-score-select').value, 10);
+            
+            // 2. จำลองการ "คลิก" ปุ่มคะแนนบนหน้าจอ เพื่อให้สีเปลี่ยนตาม 100%
+            const allButtons = document.querySelectorAll('button');
+            let isClicked = false;
+
+            allButtons.forEach(btn => {
+                const onClickAttr = btn.getAttribute('onclick');
+                // ค้นหาปุ่มที่เป็นปุ่มให้คะแนน (ดูจาก onclick และตัวเลขข้อความบนปุ่ม)
+                if (onClickAttr && btn.innerText.trim() === String(val)) {
+                    // เช็คว่าโค้ด onclick ของปุ่มนั้นเกี่ยวข้องกับการให้คะแนนหรือไม่
+                    if (onClickAttr.toLowerCase().includes('score') || 
+                        onClickAttr.toLowerCase().includes('sec') || 
+                        onClickAttr.toLowerCase().includes('set')) {
+                        
+                        btn.click(); // สั่งให้ระบบกดปุ่มนี้อัตโนมัติ (สีและคะแนนจะเปลี่ยนทันที)
+                        isClicked = true;
+                    }
+                }
+            });
+
+            // 3. แผนสำรอง: หากหาปุ่มไม่เจอ ให้ยัดค่าใส่ Array แบบเดิม
+            if (!isClicked) {
+                if (typeof sec1 !== 'undefined') sec1.fill(val);
+                if (typeof sec2 !== 'undefined') sec2.fill(val);
+                if (typeof renderQuestions === 'function') renderQuestions();
+                if (typeof calcTotal === 'function') calcTotal();
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            // 4. แสดง Pop-up แจ้งเตือนเล็กๆ (Toast) มุมขวาบน
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 1500,
+                timerProgressBar: true
+            });
+            
+            Toast.fire({
+                icon: 'success',
+                title: `เลือก ${val} คะแนน ให้ทุกข้อเรียบร้อย!`
+            });
+        }
+
+        // ==========================================
+        // ฟังก์ชันให้ผู้ใช้เลือกว่าจะ ถ่ายรูป หรือ เลือกจากคลังภาพ
+        // ==========================================
+        function choosePhotoMethod(index) {
+            Swal.fire({
+                title: '',
+                text: 'คุณต้องการเพิ่มรูปภาพด้วยวิธีใด?',
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: '<i data-lucide="camera" class="w-4 h-4 inline mr-1"></i> ถ่ายรูปใหม่',
+                denyButtonText: '<i data-lucide="image" class="w-4 h-4 inline mr-1"></i> เลือกจากคลัง',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#3b82f6', // สีน้ำเงิน
+                denyButtonColor: '#10b981',    // สีเขียว
+                reverseButtons: false
+            }).then((result) => {
+                let inputField = document.getElementById('input-photo-' + index);
+                if (!inputField) return;
+
+                if (result.isConfirmed) {
+                    // กรณีเลือก "ถ่ายรูปใหม่" -> บังคับให้เปิดกล้อง
+                    inputField.setAttribute('capture', 'environment');
+                    inputField.click();
+                    Swal.close(); // ⚡ บังคับปิดป็อปอัพทันที
+                } else if (result.isDenied) {
+                    // กรณีเลือก "เลือกจากคลัง" -> ปลดล็อกให้เปิดคลังภาพ
+                    inputField.removeAttribute('capture');
+                    inputField.click();
+                    Swal.close(); // ⚡ บังคับปิดป็อปอัพทันที
+                }
+            });
+        }
+
+
+
+</script>
+</body>
+</html>
