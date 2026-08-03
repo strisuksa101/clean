@@ -209,10 +209,47 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-2xl p-6 text-center text-white shadow-lg">
-          <i data-lucide="trophy" class="w-12 h-12 mx-auto text-amber-200 mb-2"></i>
-          <h2 class="text-xl font-bold">Leaderboard (Top 10)</h2>
-        </div>
+     <!--<div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-2xl p-6 text-center text-white shadow-lg">
+        <i data-lucide="trophy" class="w-12 h-12 mx-auto text-amber-200 mb-2"></i>
+        <h2 class="text-xl font-bold">Leaderboard (Top 10)</h2>
+        </div>-->
+	<!-- ............................ -->
+<!-- ส่วนหัว Leaderboard (ที่ต้องวางทับของเดิม) -->
+            <div class="bg-blue-800 p-5 text-center rounded-t-xl relative overflow-hidden">
+                <!-- ไอคอนถ้วยรางวัล -->
+                <i data-lucide="trophy" class="w-10 h-10 mx-auto text-amber-400 mb-2"></i>
+                
+                <!-- หัวข้อหลัก -->
+                <h2 class="text-white text-xl font-bold mb-3">คะแนนรวมจัดลำดับ 300 คะแนน </h2>
+                
+                <!-- ข้อความอธิบายแบบมีกรอบและกระพริบเตือน (เปลี่ยนเป็นลิงก์ให้คลิกได้) -->
+                <!-- ปุ่มคลิกดูรายละเอียด (อัปเดตใหม่ ป้าย NEW + สีส้มแดง) -->
+                <a href="https://drive.google.com/file/d/1qstUCidcvbo20gh1TSzUnTefwjV9fv09/view" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center justify-center gap-3 bg-blue-900/40 hover:bg-blue-800/60 border-2 border-orange-500/50 px-5 py-2.5 rounded-full transition-all cursor-pointer hover:scale-105 animate-pulse shadow-[0_0_15px_rgba(249,115,22,0.3)] group mx-auto w-fit">
+                    
+                    <!-- ส่วนไอคอน / ป้าย NEW -->
+                    <div class="flex-shrink-0">
+                        <!-- ป้าย NEW สีแดงส้ม -->
+                        <div class="bg-gradient-to-br from-red-500 to-orange-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider shadow-md transform -rotate-12 group-hover:rotate-0 transition-transform duration-300">
+                            NEW!
+                        </div>
+                        <!-- (ทางเลือก) ถ้าอยากใช้ไอคอนแทน ให้ลบ div ป้าย NEW ด้านบน แล้วเอาคอมเมนต์บรรทัดล่างนี้ออกครับ -->
+                        <!-- <i data-lucide="sparkles" class="w-6 h-6 text-orange-500"></i> -->
+                    </div>
+
+                    <!-- ส่วนข้อความ 3 บรรทัด (สีส้มออกแดง) -->
+                    <div class="flex flex-col text-left">
+                        <span class="text-yellow-400 font-bold text-[13px] sm:text-[14px] leading-snug group-hover:text-orange-400 transition-colors">คลิกดูรายละเอียดคะแนนรวม 300 คะแนน</span>
+                        <span class="text-yellow-400 font-medium text-[10px] sm:text-[13px] leading-snug">200 คะแนน จากระบบห้องเรียนสะอาด</span>
+                        <span class="text-yellow-400 font-medium text-[10px] sm:text-[13px] leading-snug">100 คะแนน จากระบบคุณลักษณะ</span>
+                    </div>
+                </a>
+            </div>
+
+	<!-- ............................ -->
+
+
+
 
         <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 space-y-2">
           <div class="flex gap-2">
@@ -226,6 +263,7 @@
           </div>
           <button onclick="applyPublicFilter()" class="w-full bg-blue-100 text-blue-800 font-bold py-2 rounded-lg text-xs hover:bg-blue-200 transition-colors">กรองข้อมูล</button>
         </div>
+		    <!--<h3 class="text-center text-blue-600 text-[14px] font-bold mb-3">คะแนนห้องเรียนสะอาด 200 คะแนน </h3>-->
         <div id="public-list" class="space-y-2"><div class="text-center py-10 text-slate-400">กำลังประมวลผลจัดลำดับ...</div></div>
       </section>
 
@@ -1392,8 +1430,11 @@
 
   // จัดกลุ่มและคำนวณคะแนนเฉลี่ย พร้อมเรียงจากมากไปน้อย และดึงมาแสดงสูงสุด 10 ห้องหลัก (Top 10)
   let top10 = Object.values(stats).map(s => ({...s, avg: Math.round(s.sum/s.count)})).sort((a,b) => b.avg - a.avg).slice(0, 10);
-  let html = top10.length === 0 ? '<div class="text-center text-slate-500 py-6 bg-white rounded-xl shadow-sm border border-slate-100">ไม่มีข้อมูลในช่วงที่ระบุ</div>' : '';
-  
+ // let html = top10.length === 0 ? '<div class="text-center text-slate-500 py-6 bg-white rounded-xl shadow-sm border border-slate-100">ไม่มีข้อมูลในช่วงที่ระบุ</div>' : '';
+
+  let html = top10.length === 0 
+      ? '<div class="text-center text-slate-500 py-6 bg-white rounded-xl shadow-sm border border-slate-100">ไม่มีข้อมูลในช่วงที่ระบุ</div>' 
+      : '<h3 class="text-center text-blue-600 text-[14px] font-bold mb-3 mt-2">คะแนนห้องเรียนสะอาด 200 คะแนน</h3>';
   let currentRank = 1;       // ตัวแปรเก็บอันดับปัจจุบันที่จะแสดงผล
   let previousScore = null;   // ตัวแปรเก็บคะแนนของห้องก่อนหน้าเพื่อใช้ตรวจดูว่าเท่ากันหรือไม่
 
